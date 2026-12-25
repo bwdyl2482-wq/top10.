@@ -1,0 +1,154 @@
+<!-- ... existing code ... -->
+                    {
+                        title: 'أشهر 10 ألعاب شوتر وباتل رويال',
+                        items: [
+                            { display: 'Fortnite', aliases: ['fortnite', 'فورتنايت', 'فرت نايت', 'فورت'], hint: 'باتل رويال مع البناء' },
+                            { display: 'Call of Duty: Warzone', aliases: ['warzone', 'cod', 'كود', 'وارزون', 'كول اوف ديوتي'], hint: 'باتل رويال من كول اوف ديوتي' },
+                            { display: 'Apex Legends', aliases: ['apex', 'apex legends', 'ابيكس', 'ابكس'], hint: 'باتل رويال بشخصيات ذات قدرات' },
+                            { display: 'Counter-Strike 2', aliases: ['cs2', 'csgo', 'counter strike', 'كانتر', 'كونتر', 'كاونتر سترايك'], hint: 'أشهر لعبة تنافسية 5 ضد 5' },
+                            { display: 'Valorant', aliases: ['valorant', 'فالورانت', 'فالو', 'فالورنت'], hint: 'شوتر تكتيكية من Riot' },
+                            { display: 'Overwatch 2', aliases: ['overwatch', 'اوفرواتش', 'اوفر واتش'], hint: 'ألعاب أبطال جماعية من Blizzard' },
+                            { display: 'Rainbow Six Siege', aliases: ['r6', 'rainbow six', 'رينبو', 'سيج', 'رينبو سيكس'], hint: 'اقتحام وتدمير تكتيكي' },
+                            { display: 'Halo Infinite', aliases: ['halo', 'هيلو'], hint: 'سلسلة شوتر فضائية كلاسيكية' },
+                            { display: 'PUBG Mobile', aliases: ['pubg', 'ببجي', 'بابجي'], hint: 'النسخة الأشهر على الجوال' },
+                            { display: 'Escape from Tarkov', aliases: ['tarkov', 'تاركوف', 'تاركف'], hint: 'شوتر استخراج واقعية جداً' }
+                        ]
+                    }
+                ]
+            },
+            {
+                id: 'football',
+<!-- ... existing code ... -->
+                            { display: 'Attack on Titan', aliases: ['aot', 'attack on titan', 'هجوم العمالقة', 'اتاك اون تايتن'], hint: 'الأسوار والعمالقة' },
+                            { display: 'Dragon Ball', aliases: ['dragon ball', 'دراغون بول', 'دراجون بول', 'دراغون بول'], hint: 'غوكو وكرات التنين' },
+                            { display: 'Death Note', aliases: ['death note', 'مذكرة الموت', 'ديث نوت'], hint: 'لايت و إل' },
+<!-- ... existing code ... -->
+                    {
+                        title: 'أشهر 10 تطبيقات في الجوال',
+                        items: [
+                            { display: 'واتساب (WhatsApp)', aliases: ['whatsapp', 'واتساب', 'واتس', 'وتساب'], hint: 'أشهر تطبيق محادثات' },
+                            { display: 'تيك توك (TikTok)', aliases: ['tiktok', 'تيك توك', 'تيكتوك'], hint: 'الفيديوهات القصيرة' },
+                            { display: 'إنستغرام (Instagram)', aliases: ['instagram', 'انستقرام', 'انستا', 'انستغرام'], hint: 'الصور والريلز' },
+                            { display: 'سناب شات (Snapchat)', aliases: ['snapchat', 'سناب', 'سناب شات'], hint: 'الشبح الأصفر' },
+                            { display: 'يوتيوب (YouTube)', aliases: ['youtube', 'يوتيوب', 'يوتوب'], hint: 'أكبر منصة فيديو' },
+                            { display: 'إكس / تويتر (X)', aliases: ['twitter', 'x', 'تويتر', 'اكس'], hint: 'التغريدات' },
+                            { display: 'تيليجرام (Telegram)', aliases: ['telegram', 'تيليجرام', 'تلقرام', 'تلغرام'], hint: 'القنوات والمجموعات' },
+                            { display: 'ديسكورد (Discord)', aliases: ['discord', 'ديسكورد', 'دسكورد'], hint: 'منصة القيمرز' },
+                            { display: 'سبوتيفاي (Spotify)', aliases: ['spotify', 'سبوتيفاي', 'سبوتفاي'], hint: 'البودكاست والصوتيات' },
+                            { display: 'خرائط قوقل (Google Maps)', aliases: ['google maps', 'maps', 'خرائط قوقل', 'قوقل ماب', 'ماب'], hint: 'تحديد المواقع' }
+                        ]
+                    }
+                ]
+            }
+        ];
+
+        // ============================================================
+        // Auto-expand each category to 50 rounds (preserving base rounds)
+        // ============================================================
+        (function expandCategoriesTo50Rounds() {
+            const TARGET_ROUNDS = 50;
+
+            const EXTRA_POOLS = {
+                games: [
+                    ['ألعاب تقمص أدوار (RPG) خالدة', 'سلسلة شهيرة في عالم الألعاب'],
+                    ['ألعاب رعب نفسية وبقاء', 'تجربة توتر ومطاردة'],
+<!-- ... existing code ... -->
+                    { display: 'ألعاب القوى', aliases: ['العاب القوى', 'الجري', 'الركض', 'athletics'], hint: 'السباقات والوثب والرمي' },
+                    { display: 'السباحة', aliases: ['السباحة', 'swimming', 'سباحه'], hint: 'منافسات المسبح' },
+                    { display: 'كرة القدم', aliases: ['كرة القدم', 'football', 'soccer', 'كورة'], hint: 'اللعبة الشعبية الأولى' },
+                    { display: 'كرة السلة', aliases: ['كرة السلة', 'basketball', 'سله'], hint: 'رمي الكرة في السلة' },
+                    { display: 'الجمباز', aliases: ['الجمباز', 'gymnastics'], hint: 'مرونة وتوازن وحركات بهلوانية' },
+                    { display: 'الملاكمة', aliases: ['الملاكمة', 'boxing', 'بوكسينج'], hint: 'نزال بالقفازات' },
+                    { display: 'المصارعة', aliases: ['المصارعة', 'wrestling', 'مصارعه'], hint: 'التثبيت والإسقاط' },
+                    { display: 'التنس', aliases: ['التنس', 'tennis'], hint: 'مضرب وكرة' },
+                    { display: 'رفع الأثقال', aliases: ['رفع الاثقال', 'اثقال', 'weightlifting'], hint: 'القوة البدنية' },
+                    { display: 'الدراجات', aliases: ['الدراجات', 'سيكل', 'cycling', 'دراجات'], hint: 'سباقات الطرق والمضمار' }
+                ],
+                'أشهر 10 ملاعب كرة قدم': [
+<!-- ... existing code ... -->
+        const SLANG_ALIASES = {
+            'كود': ['call of duty', 'warzone', 'cod', 'كول اوف ديوتي'],
+            'cod': ['call of duty', 'warzone', 'كود', 'كول اوف ديوتي'],
+            'فرت نايت': ['fortnite', 'فورتنايت', 'فورت'],
+            'فورتنايت': ['fortnite', 'فرت نايت', 'فورت'],
+            'فورت': ['fortnite', 'فرت نايت', 'فورتنايت'],
+            'قراند': ['gta', 'gta v', 'gta 5', 'grand theft auto', 'جي تي اي'],
+            'ببجي': ['pubg', 'pubg mobile', 'بابجي'],
+            'ماينكرافت': ['minecraft', 'ماين كرافت'],
+            'روبلوكس': ['roblox', 'روبلوکس'],
+            'فيفا': ['fifa', 'ea fc', 'fc'],
+            'الريال': ['real madrid', 'ريال مدريد'],
+            'البرشا': ['barcelona', 'برشلونة'],
+            'واتساب': ['whatsapp', 'واتس', 'وتساب'],
+            'يوتيوب': ['youtube', 'يوتوب'],
+            'انستقرام': ['instagram', 'انستا', 'انستغرام'],
+            'سناب': ['snapchat', 'سناب شات'],
+            'تيك توك': ['tiktok', 'تيكتوك'],
+            'تويتر': ['twitter', 'x', 'اكس'],
+            'بايثون': ['python'],
+            'جافا سكريبت': ['javascript', 'js'],
+            'سي بلس بلس': ['c++', 'cplusplus'],
+            'سي شارب': ['c#', 'csharp'],
+            'اسبريسو': ['espresso'],
+            'كابتشينو': ['cappuccino'],
+            'لاتيه': ['latte'],
+            'امريكانو': ['americano'],
+            'موكا': ['mocha'],
+            'ماتشا': ['matcha']
+        };
+
+        // قاموس ترجمة ثنائي الاتجاه (عربي <-> إنجليزي) لتفادي إلزام لغة محددة
+        const BILINGUAL_PAIRS = [
+            ['الرياض', 'riyadh'], ['القاهرة', 'cairo'], ['لندن', 'london'], ['باريس', 'paris'],
+            ['طوكيو', 'tokyo'], ['واشنطن', 'washington'], ['مدريد', 'madrid'], ['روما', 'rome'],
+            ['برلين', 'berlin'], ['ابو ظبي', 'abu dhabi'], ['السعودية', 'saudi arabia'], ['مصر', 'egypt'],
+            ['الامارات', 'uae'], ['الكويت', 'kuwait'], ['قطر', 'qatar'], ['المغرب', 'morocco'],
+            ['الاردن', 'jordan'], ['العراق', 'iraq'], ['عمان', 'oman'], ['البحرين', 'bahrain'],
+            ['عطارد', 'mercury'], ['الزهرة', 'venus'], ['الارض', 'earth'], ['المريخ', 'mars'],
+            ['المشتري', 'jupiter'], ['زحل', 'saturn'], ['اورانوس', 'uranus'], ['نبتون', 'neptune'],
+            ['القمر', 'moon'], ['الشمس', 'sun'], ['برجر', 'burger'], ['بيتزا', 'pizza'],
+            ['شاورما', 'shawarma'], ['سوشي', 'sushi'], ['تاكو', 'taco'], ['وافل', 'waffle'],
+            ['هوت دوق', 'hot dog'], ['نودلز', 'noodles'], ['سبايدر مان', 'spiderman'],
+            ['باتمان', 'batman'], ['ايرون مان', 'iron man'], ['سوبرمان', 'superman'],
+            ['ثور', 'thor'], ['هالك', 'hulk'], ['كابتن امريكا', 'captain america'],
+            ['ديدبول', 'deadpool'], ['وولفرين', 'wolverine'], ['فلاش', 'flash']
+        ];
+
+        function expandVariants(text) {
+            const norm = normalizeText(text);
+            const compact = norm.replace(/\s+/g, '');
+            const variants = new Set([norm, compact]);
+
+            BILINGUAL_PAIRS.forEach(([ar, en]) => {
+                const arNorm = normalizeText(ar);
+                const enNorm = normalizeText(en);
+                if (norm === arNorm || compact === arNorm.replace(/\s+/g, '') || norm === enNorm || compact === enNorm.replace(/\s+/g, '')) {
+                    variants.add(arNorm);
+                    variants.add(arNorm.replace(/\s+/g, ''));
+                    variants.add(enNorm);
+                    variants.add(enNorm.replace(/\s+/g, ''));
+                }
+            });
+
+            Object.entries(SLANG_ALIASES).forEach(([key, list]) => {
+                const kNorm = normalizeText(key);
+                const kCompact = kNorm.replace(/\s+/g, '');
+                const matchesKey = norm === kNorm || compact === kCompact;
+                const matchesList = list.some(alias => {
+                    const aNorm = normalizeText(alias);
+                    return norm === aNorm || compact === aNorm.replace(/\s+/g, '');
+                });
+                if (matchesKey || matchesList) {
+                    variants.add(kNorm);
+                    variants.add(kCompact);
+                    list.forEach(alias => {
+                        const aNorm = normalizeText(alias);
+                        variants.add(aNorm);
+                        variants.add(aNorm.replace(/\s+/g, ''));
+                    });
+                }
+            });
+
+            return [...variants].filter(Boolean);
+        }
+<!-- ... existing code ... -->
