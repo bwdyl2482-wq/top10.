@@ -1,0 +1,1390 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>توب 10 – اللعب الفردي (v2)</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Tajawal & Cairo -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+    <!-- Tone.js for subtle sound effects -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
+
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        arabic: ['Tajawal', 'Cairo', 'sans-serif'],
+                    },
+                    colors: {
+                        cream: '#f7f4ee',
+                        cardLight: '#ffffff',
+                        brandPurple: '#6c34a6',
+                        brandPurpleDark: '#512282',
+                        brandPurpleSoft: '#efe6f9',
+                        brandYellow: '#f7ca3e',
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            font-family: 'Tajawal', 'Cairo', sans-serif;
+            background-color: #f7f4ee;
+            transition: background-color 0.3s ease, color 0.3s ease;
+        }
+        .dark body {
+            background-color: #12101a;
+        }
+
+        /* Animations */
+        @keyframes popIn {
+            0% { transform: scale(0.85); opacity: 0; }
+            60% { transform: scale(1.04); opacity: 1; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+        .animate-pop {
+            animation: popIn 0.38s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            20% { transform: translateX(-8px); }
+            40% { transform: translateX(8px); }
+            60% { transform: translateX(-6px); }
+            80% { transform: translateX(6px); }
+        }
+        .animate-shake {
+            animation: shake 0.4s ease-in-out;
+        }
+
+        @keyframes floatUp {
+            0% { transform: translateY(0) scale(1); opacity: 1; }
+            100% { transform: translateY(-28px) scale(1.15); opacity: 0; }
+        }
+        .float-score {
+            animation: floatUp 0.8s ease-out forwards;
+        }
+
+        .category-card {
+            transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+        }
+        .category-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 12px 24px -8px rgba(108, 52, 166, 0.16);
+        }
+        .category-card:active {
+            transform: scale(0.98);
+        }
+        .banner-btn {
+            background: linear-gradient(135deg, #7439b2 0%, #56248e 100%);
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+        .banner-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 14px 28px -8px rgba(86, 36, 142, 0.42);
+        }
+        .banner-btn:active {
+            transform: scale(0.99);
+        }
+    </style>
+</head>
+<body class="text-slate-800 dark:text-slate-100 min-h-screen flex flex-col">
+
+    <!-- Top Navigation Bar -->
+    <header class="sticky top-0 z-30 bg-[#f7f4ee]/90 dark:bg-[#12101a]/90 backdrop-blur-md border-b border-slate-200/70 dark:border-slate-800/80">
+        <div class="max-w-4xl mx-auto px-4 py-3 flex items-center justify-between">
+            <div class="flex items-center gap-2 sm:gap-3">
+                <button id="homeBtn" title="الرئيسية" class="p-2.5 rounded-2xl bg-white dark:bg-slate-800/90 border border-slate-200/80 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:bg-purple-50 dark:hover:bg-slate-700 transition shadow-sm">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" />
+                    </svg>
+                </button>
+                <button id="darkModeBtn" title="الوضع الليلي" class="p-2.5 rounded-2xl bg-white dark:bg-slate-800/90 border border-slate-200/80 dark:border-slate-700 text-slate-700 dark:text-amber-300 hover:bg-purple-50 dark:hover:bg-slate-700 transition shadow-sm">
+                    <svg id="moonIcon" xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 block dark:hidden" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" />
+                    </svg>
+                    <svg id="sunIcon" xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 hidden dark:block" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" />
+                    </svg>
+                </button>
+            </div>
+
+            <!-- Balance Badge -->
+            <div class="relative flex items-center gap-2 bg-white dark:bg-slate-800/90 border border-purple-200 dark:border-purple-900/60 px-4 py-1.5 rounded-full shadow-sm">
+                <span class="w-6 h-6 rounded-full bg-purple-100 dark:bg-purple-900/60 text-brandPurple dark:text-purple-300 flex items-center justify-center">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="currentColor">
+                        <path d="M12 2a10 10 0 100 20 10 10 0 000-20zm1 14.93V18h-2v-1.07A4.002 4.002 0 018 13h2a2 2 0 104 0c0-1.1-.9-2-2-2a4 4 0 01-1-7.87V2h2v1.07A4.002 4.002 0 0116 7h-2a2 2 0 10-4 0c0 1.1.9 2 2 2a4 4 0 011 7.93z"/>
+                    </svg>
+                </span>
+                <span class="text-sm sm:text-base font-bold text-slate-800 dark:text-slate-100">الرصيد: <span id="balanceDisplay" class="text-brandPurple dark:text-purple-300">0</span></span>
+                <div id="floatingScoreContainer" class="absolute -bottom-2 left-1/2 -translate-x-1/2 pointer-events-none"></div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Container -->
+    <main class="flex-1 max-w-4xl w-full mx-auto px-4 py-6 sm:py-8">
+
+        <!-- ================= MENU SCREEN ================= -->
+        <section id="menuScreen" class="space-y-6">
+            <div class="space-y-1">
+                <p class="text-sm sm:text-base font-semibold text-slate-500 dark:text-slate-400">توب 10 – اللعب الفردي</p>
+                <h1 class="text-3xl sm:text-4xl font-extrabold text-slate-900 dark:text-white tracking-tight">اختر تصنيفًا</h1>
+            </div>
+
+            <button id="randomRoundBtn" class="banner-btn w-full rounded-3xl p-5 sm:p-6 text-white shadow-lg flex items-center justify-between text-right">
+                <div class="flex items-center gap-4">
+                    <div class="w-14 h-14 sm:w-16 sm:h-16 rounded-2xl bg-brandYellow text-slate-900 flex items-center justify-center shadow-md shrink-0">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="w-8 h-8 sm:w-9 sm:h-9" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                            <rect x="3" y="3" width="18" height="18" rx="4" ry="4"></rect>
+                            <circle cx="8.5" cy="8.5" r="1" fill="currentColor"></circle>
+                            <circle cx="15.5" cy="8.5" r="1" fill="currentColor"></circle>
+                            <circle cx="15.5" cy="15.5" r="1" fill="currentColor"></circle>
+                            <circle cx="8.5" cy="15.5" r="1" fill="currentColor"></circle>
+                            <circle cx="12" cy="12" r="1" fill="currentColor"></circle>
+                        </svg>
+                    </div>
+                    <div>
+                        <h2 class="text-xl sm:text-2xl font-extrabold">جولة عشوائية</h2>
+                        <p class="text-purple-100 text-xs sm:text-sm mt-0.5 font-medium">جولة جديدة من أي تصنيف</p>
+                    </div>
+                </div>
+                <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6 text-purple-200 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
+                </svg>
+            </button>
+
+            <div id="categoriesGrid" class="grid grid-cols-2 sm:grid-cols-3 gap-3 sm:gap-4"></div>
+        </section>
+
+        <!-- ================= CATEGORY SUB-MENU SCREEN ================= -->
+        <section id="categoryMenuScreen" class="hidden space-y-5">
+            <div class="flex items-center gap-3">
+                <button id="backFromCategoryBtn" class="p-2.5 rounded-2xl bg-white dark:bg-slate-800/90 border border-slate-200/80 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:bg-purple-50 dark:hover:bg-slate-700 transition shadow-sm">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
+                    </svg>
+                </button>
+                <div>
+                    <p class="text-xs sm:text-sm font-semibold text-slate-500 dark:text-slate-400">اختر جولة من قائمة</p>
+                    <h2 id="categoryMenuTitle" class="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white leading-tight">التصنيف</h2>
+                </div>
+            </div>
+
+            <button id="categoryRandomBtn" class="banner-btn w-full rounded-3xl p-4 sm:p-5 text-white shadow-lg flex items-center justify-between text-right">
+                <div class="flex items-center gap-3.5">
+                    <div class="w-12 h-12 rounded-2xl bg-brandYellow text-slate-900 flex items-center justify-center shadow-md shrink-0">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="w-7 h-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                            <rect x="3" y="3" width="18" height="18" rx="4" ry="4"></rect>
+                            <circle cx="8.5" cy="8.5" r="1" fill="currentColor"></circle>
+                            <circle cx="15.5" cy="8.5" r="1" fill="currentColor"></circle>
+                            <circle cx="15.5" cy="15.5" r="1" fill="currentColor"></circle>
+                            <circle cx="8.5" cy="15.5" r="1" fill="currentColor"></circle>
+                            <circle cx="12" cy="12" r="1" fill="currentColor"></circle>
+                        </svg>
+                    </div>
+                    <div>
+                        <h3 class="text-lg sm:text-xl font-extrabold">جولة عشوائية</h3>
+                        <p id="categoryRandomSubtitle" class="text-purple-100 text-xs sm:text-sm mt-0.5 font-medium">من داخل هذا التصنيف</p>
+                    </div>
+                </div>
+                <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 text-purple-200 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
+                </svg>
+            </button>
+
+            <div class="flex items-center justify-between pt-1">
+                <h3 class="text-base sm:text-lg font-extrabold text-slate-800 dark:text-slate-100">أو اختر الجولة بنفسك:</h3>
+                <span id="categoryRoundsCount" class="text-xs sm:text-sm font-bold text-brandPurple dark:text-purple-300 bg-brandPurpleSoft dark:bg-purple-900/50 px-3 py-1 rounded-full">0 جولات</span>
+            </div>
+
+            <div id="categoryRoundsGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+        </section>
+
+        <!-- ================= GAMEPLAY SCREEN ================= -->
+        <section id="gameScreen" class="hidden space-y-5">
+            <div class="flex flex-wrap items-center justify-between gap-3 bg-white dark:bg-slate-800/90 p-4 rounded-3xl border border-slate-200/80 dark:border-slate-700/80 shadow-sm">
+                <div class="flex items-center gap-3">
+                    <button id="backToMenuBtn" class="p-2 rounded-xl bg-slate-100 dark:bg-slate-700 text-slate-700 dark:text-slate-200 hover:bg-purple-100 dark:hover:bg-slate-600 transition">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
+                        </svg>
+                    </button>
+                    <div>
+                        <span id="gameCategoryBadge" class="inline-block text-xs font-bold px-2.5 py-0.5 rounded-full bg-brandPurpleSoft dark:bg-purple-900/60 text-brandPurple dark:text-purple-300 mb-1">تصنيف</span>
+                        <h2 id="gameQuestionTitle" class="text-lg sm:text-2xl font-extrabold text-slate-900 dark:text-white leading-snug">عنوان الجولة</h2>
+                    </div>
+                </div>
+
+                <div class="flex items-center gap-4">
+                    <div class="text-center">
+                        <div class="text-xs text-slate-500 dark:text-slate-400 font-semibold">المحاولات</div>
+                        <div id="heartsContainer" class="flex items-center gap-1 mt-0.5 text-rose-500"></div>
+                    </div>
+                    <div class="text-center bg-slate-50 dark:bg-slate-900/60 px-3 py-1.5 rounded-2xl border border-slate-200/70 dark:border-slate-700">
+                        <div class="text-xs text-slate-500 dark:text-slate-400 font-semibold">المكتشف</div>
+                        <div id="progressDisplay" class="text-base font-extrabold text-brandPurple dark:text-purple-300">0 / 10</div>
+                    </div>
+                </div>
+            </div>
+
+            <div id="statusToast" class="hidden rounded-2xl px-4 py-3 text-sm sm:text-base font-bold text-center transition-all"></div>
+
+            <div id="hintBox" class="hidden bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-700/50 text-amber-800 dark:text-amber-200 px-4 py-3 rounded-2xl text-sm sm:text-base font-semibold flex items-center gap-2">
+                <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z" />
+                </svg>
+                <span id="hintText"></span>
+            </div>
+
+            <form id="guessForm" class="flex flex-col sm:flex-row gap-2.5">
+                <div class="relative flex-1">
+                    <input
+                        id="guessInput"
+                        type="text"
+                        autocomplete="off"
+                        placeholder="اكتب تخمينك هنا (بالعربي أو الإنجليزي)..."
+                        class="w-full px-5 py-3.5 rounded-2xl bg-white dark:bg-slate-800 border-2 border-slate-200 dark:border-slate-700 focus:border-brandPurple dark:focus:border-purple-400 focus:outline-none text-base sm:text-lg font-semibold text-slate-900 dark:text-white shadow-sm transition"
+                    />
+                </div>
+                <button
+                    type="submit"
+                    id="submitGuessBtn"
+                    class="px-7 py-3.5 rounded-2xl bg-brandPurple hover:bg-brandPurpleDark text-white font-extrabold text-base sm:text-lg shadow-md active:scale-95 transition shrink-0"
+                >
+                    تخمين
+                </button>
+            </form>
+
+            <div class="flex flex-wrap items-center justify-center sm:justify-start gap-2.5">
+                <button id="hintBtn" class="px-4 py-2 rounded-xl bg-amber-100 hover:bg-amber-200 dark:bg-amber-900/40 dark:hover:bg-amber-800/50 text-amber-800 dark:text-amber-200 font-bold text-sm transition flex items-center gap-1.5">
+                    <span>💡</span>
+                    <span>تلميح</span>
+                </button>
+                <button id="revealBtn" class="px-4 py-2 rounded-xl bg-slate-200 hover:bg-slate-300 dark:bg-slate-700 dark:hover:bg-slate-600 text-slate-800 dark:text-slate-100 font-bold text-sm transition flex items-center gap-1.5">
+                    <span>👀</span>
+                    <span>كشف الإجابات</span>
+                </button>
+                <button id="prevRoundBtn" class="px-3.5 py-2 rounded-xl bg-white hover:bg-purple-50 dark:bg-slate-800 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 font-bold text-sm transition flex items-center gap-1">
+                    <span>السابقة</span>
+                </button>
+                <button id="nextRoundBtn" class="px-3.5 py-2 rounded-xl bg-white hover:bg-purple-50 dark:bg-slate-800 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 font-bold text-sm transition flex items-center gap-1">
+                    <span>التالية</span>
+                </button>
+                <button id="newRoundBtn" class="px-4 py-2 rounded-xl bg-brandYellow hover:brightness-95 text-slate-900 font-extrabold text-sm transition flex items-center gap-1.5 shadow-sm">
+                    <span>🎲</span>
+                    <span>جولة جديدة</span>
+                </button>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 pt-1 items-start">
+                <div id="slotsGrid" class="lg:col-span-8 grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+
+                <aside class="lg:col-span-4 bg-white dark:bg-slate-800/90 border border-slate-200/80 dark:border-slate-700/80 rounded-3xl p-4 shadow-sm space-y-3">
+                    <div class="flex items-center justify-between border-b border-slate-100 dark:border-slate-700/80 pb-2.5">
+                        <div>
+                            <h3 class="text-sm sm:text-base font-extrabold text-slate-900 dark:text-white">ألعاب مختارة</h3>
+                            <p class="text-[11px] text-slate-500 dark:text-slate-400 font-semibold">اضغط على اللعبة للانتقال لها</p>
+                        </div>
+                        <span id="sidebarCategoryLabel" class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-brandPurpleSoft dark:bg-purple-900/50 text-brandPurple dark:text-purple-300">ألعاب</span>
+                    </div>
+                    <div id="selectedGamesSidebar" class="space-y-2 max-h-[420px] overflow-y-auto pl-1"></div>
+
+                    <!-- Sidebar Ad Slot -->
+                    <div id="sidebarAdSlot" class="hidden pt-2 border-t border-slate-100 dark:border-slate-700/80 text-center">
+                        <div class="text-[10px] font-bold text-slate-400 dark:text-slate-500 mb-1">إعلان</div>
+                        <div id="sidebarAdContainer" class="min-h-[90px] rounded-2xl bg-slate-50 dark:bg-slate-900/60 border border-dashed border-slate-200 dark:border-slate-700 flex items-center justify-center text-xs text-slate-400 overflow-hidden">جاري تحميل الإعلان...</div>
+                    </div>
+                </aside>
+            </div>
+
+            <!-- Gameplay Banner Ad Slot -->
+            <div id="gameBannerAdSlot" class="hidden bg-white dark:bg-slate-800/90 border border-slate-200/80 dark:border-slate-700/80 rounded-3xl p-3 text-center shadow-sm">
+                <div class="text-[10px] font-bold text-slate-400 dark:text-slate-500 mb-1">مساحة إعلانية</div>
+                <div id="gameBannerAdContainer" class="min-h-[70px] flex items-center justify-center text-xs text-slate-400 overflow-x-auto">جاري تحميل البانر...</div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="py-4 text-center text-xs sm:text-sm text-slate-400 dark:text-slate-500 space-y-2">
+        <div id="footerAdSlot" class="hidden max-w-4xl mx-auto px-4">
+            <div id="footerAdContainer" class="min-h-[60px] rounded-2xl bg-white/70 dark:bg-slate-800/60 border border-dashed border-slate-200 dark:border-slate-700 flex items-center justify-center text-xs text-slate-400 overflow-x-auto">جاري تحميل إعلان الفوتر...</div>
+        </div>
+        <div>توب 10 – اللعب الفردي (v2) • اختر تصنيفاً وحاول كشف القائمة كاملة!</div>
+    </footer>
+
+    <script>
+        // ============================================================
+        // Adsterra Direct Mounting (disabled to prevent inappropriate ads)
+        // ============================================================
+        const ADS_CONFIG = {
+            enabled: false,
+            sidebar: {
+                type: 'native',
+                src: 'https://bauval.org/21/4721b922f09a7aeb062b711ff3200e36',
+                containerId: 'container-4721b922f09a7aeb062b711ff3200e36'
+            },
+            gameBanner: {
+                type: 'banner',
+                key: 'ed38afa458a2bf8e4ca02e4d5877f542',
+                src: 'https://bauval.org/22/ed38afa458a2bf8e4ca02e4d5877f542',
+                width: 320,
+                height: 50
+            },
+            footer: {
+                type: 'banner',
+                key: 'c2bedb1275c231ef98ff502a0bb07cf3',
+                src: 'https://bauval.org/22/c2bedb1275c231ef98ff502a0bb07cf3',
+                width: 728,
+                height: 90
+            }
+        };
+
+        const mountedAdKeys = new Set();
+
+        function mountAdDirect(container, config) {
+            if (!ADS_CONFIG.enabled || !container || !config) return;
+            const mountKey = `${container.id}:${config.key || config.src}`;
+            if (mountedAdKeys.has(mountKey)) return;
+            mountedAdKeys.add(mountKey);
+
+            container.innerHTML = '';
+
+            if (config.type === 'native') {
+                const holder = document.createElement('div');
+                holder.id = config.containerId;
+                container.appendChild(holder);
+
+                const script = document.createElement('script');
+                script.async = true;
+                script.setAttribute('fetchpriority', 'high');
+                script.setAttribute('data-cfasync', 'false');
+                script.src = config.src;
+                container.appendChild(script);
+                return;
+            }
+
+            // Banner (atOptions): mount once in footer/banner without overwriting during gameplay clicks
+            const holder = document.createElement('div');
+            holder.style.width = `${config.width}px`;
+            holder.style.maxWidth = '100%';
+            holder.style.height = `${config.height}px`;
+            holder.style.margin = '0 auto';
+            container.appendChild(holder);
+
+            const optScript = document.createElement('script');
+            optScript.text = `atOptions = { 'key' : '${config.key}', 'format' : 'iframe', 'height' : ${config.height}, 'width' : ${config.width}, 'params' : {} };`;
+            holder.appendChild(optScript);
+
+            const invokeScript = document.createElement('script');
+            invokeScript.setAttribute('data-cfasync', 'false');
+            invokeScript.src = config.src;
+            holder.appendChild(invokeScript);
+        }
+
+        function mountAdSlots() {
+            if (!ADS_CONFIG.enabled) {
+                ['sidebarAdSlot', 'gameBannerAdSlot', 'footerAdSlot'].forEach(slotId => {
+                    const slot = document.getElementById(slotId);
+                    if (slot) slot.classList.add('hidden');
+                });
+                return;
+            }
+            const slots = [
+                ['sidebarAdSlot', 'sidebarAdContainer', ADS_CONFIG.sidebar],
+                ['gameBannerAdSlot', 'gameBannerAdContainer', ADS_CONFIG.gameBanner],
+                ['footerAdSlot', 'footerAdContainer', ADS_CONFIG.footer]
+            ];
+            slots.forEach(([slotId, containerId, config]) => {
+                const slot = document.getElementById(slotId);
+                const container = document.getElementById(containerId);
+                if (slot && container && config) {
+                    slot.classList.remove('hidden');
+                    mountAdDirect(container, config);
+                }
+            });
+        }
+
+        // ============================================================
+        // 1. Sound Effects using Tone.js
+        // ============================================================
+        let synth = null;
+        function ensureAudio() {
+            try {
+                if (!synth && window.Tone) {
+                    synth = new Tone.PolySynth(Tone.Synth).toDestination();
+                    synth.volume.value = -8;
+                }
+                if (window.Tone && Tone.context.state !== 'running') {
+                    Tone.start();
+                }
+            } catch (e) {}
+        }
+
+        function playCorrectSound() {
+            try {
+                ensureAudio();
+                if (!synth) return;
+                const now = Tone.now();
+                synth.triggerAttackRelease("C5", "16n", now);
+                synth.triggerAttackRelease("E5", "16n", now + 0.08);
+                synth.triggerAttackRelease("G5", "8n", now + 0.16);
+            } catch (e) {}
+        }
+
+        function playWrongSound() {
+            try {
+                ensureAudio();
+                if (!synth) return;
+                const now = Tone.now();
+                synth.triggerAttackRelease("D3", "16n", now);
+                synth.triggerAttackRelease("B2", "8n", now + 0.09);
+            } catch (e) {}
+        }
+
+        function playWinSound() {
+            try {
+                ensureAudio();
+                if (!synth) return;
+                const now = Tone.now();
+                ["C5", "E5", "G5", "C6"].forEach((note, i) => {
+                    synth.triggerAttackRelease(note, "8n", now + i * 0.1);
+                });
+            } catch (e) {}
+        }
+
+        // ============================================================
+        // 2. Game Data (Categories & Top 10 Rounds)
+        // ============================================================
+        const CATEGORIES = [
+            {
+                id: 'games',
+                name: 'ألعاب',
+                icon: `<svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M11 4a2 2 0 114 0v1a1 1 0 001 1h3a1 1 0 011 1v3a1 1 0 01-1 1h-1a2 2 0 100 4h1a1 1 0 011 1v3a1 1 0 01-1 1h-3a1 1 0 01-1-1v-1a2 2 0 10-4 0v1a1 1 0 01-1 1H7a1 1 0 01-1-1v-3a1 1 0 00-1-1H4a2 2 0 110-4h1a1 1 0 001-1V7a1 1 0 011-1h3a1 1 0 001-1V4z"/></svg>`,
+                rounds: [
+                    {
+                        title: 'أكثر 10 ألعاب مبيعاً في التاريخ',
+                        items: [
+                            { display: 'Minecraft', aliases: ['minecraft', 'ماين كرافت', 'ماينكرافت'], hint: 'لعبة مكعبات وبقاء شهيرة جداً' },
+                            { display: 'Grand Theft Auto V', aliases: ['gta v', 'gta 5', 'gta', 'قراند', 'قراند 5', 'جي تي اي', 'جي تي ايه'], hint: 'لعبة عالم مفتوح من روكستار' },
+                            { display: 'Tetris', aliases: ['tetris', 'تيتريس', 'تتريس'], hint: 'لعبة ترتيب القطع الكلاسيكية' },
+                            { display: 'Wii Sports', aliases: ['wii sports', 'wii', 'وي سبورت'], hint: 'لعبة رياضة على جهاز نينتندو وي' },
+                            { display: 'PUBG: Battlegrounds', aliases: ['pubg', 'ببجي', 'بابجي'], hint: 'أشهر لعبة باتل رويال واقعية' },
+                            { display: 'Mario Kart 8 / Deluxe', aliases: ['mario kart', 'mario kart 8', 'ماريو كارت'], hint: 'سباق سيارات لشخصيات نينتندو' },
+                            { display: 'Red Dead Redemption 2', aliases: ['red dead', 'red dead 2', 'rdr2', 'ريد ديد', 'ريد ديد 2'], hint: 'لعبة رعاة بقر من روكستار' },
+                            { display: 'Terraria', aliases: ['terraria', 'تيراريا', 'تراريا'], hint: 'تشبه ماين كرافت لكن ثنائية الأبعاد 2D' },
+                            { display: 'The Witcher 3', aliases: ['witcher', 'witcher 3', 'the witcher 3', 'ويتشر', 'ذا ويتشر', 'ذا ويتشر 3'], hint: 'بطلها جيرالت صائد الوحوش' },
+                            { display: 'Animal Crossing: New Horizons', aliases: ['animal crossing', 'انيمال كروسينج', 'أنيمال كروسينج'], hint: 'لعبة حياة هادئة على جزيرة (نينتندو)' }
+                        ]
+                    },
+                    {
+                        title: 'أشهر 10 مابات (ألعاب) في روبلوكس',
+                        items: [
+                            { display: 'Brookhaven RP', aliases: ['brookhaven', 'بروكهافن', 'بروك هيفن', 'بيوت'], hint: 'أشهر ماب حياة واقعية وبيوت في روبلوكس' },
+                            { display: 'Blox Fruits', aliases: ['blox fruits', 'بلوكس فروت', 'بلوكس فروتس'], hint: 'ماب مستوحى من أنمي ون بيس' },
+                            { display: 'Adopt Me!', aliases: ['adopt me', 'ادوبت مي', 'أدوبت مي', 'تبني حيوانات'], hint: 'ماب تربية وتبني حيوانات أليفة' },
+                            { display: 'Tower of Hell', aliases: ['tower of hell', 'تاور اوف هيل', 'برج الجحيم'], hint: 'ماب باركور صعب بدون تشيك بوينت' },
+                            { display: 'Murder Mystery 2', aliases: ['mm2', 'murder mystery', 'murder mystery 2', 'مردر ميستري', 'القاتل'], hint: 'ماب القاتل والشريف والأبرياء' },
+                            { display: 'MeepCity', aliases: ['meepcity', 'meep city', 'ميب سيتي'], hint: 'ماب تجمعات وحفلات قديم وشهير' },
+                            { display: 'BedWars', aliases: ['bedwars', 'bed wars', 'بيد وارز', 'حرب السرير'], hint: 'ماب حماية السرير ومهاجمة الفرق' },
+                            { display: 'Jailbreak', aliases: ['jailbreak', 'جيل بريك', 'الهروب من السجن'], hint: 'ماب شرطة وحرامية وهروب من السجن' },
+                            { display: 'Welcome to Bloxburg', aliases: ['bloxburg', 'بلوكسبورج', 'بلوكس بورج'], hint: 'ماب بناء بيوت والعمل داخل مدينة' },
+                            { display: 'Pet Simulator X', aliases: ['pet simulator', 'pet sim', 'بت سيميوليتر', 'بيت سيميوليتر'], hint: 'ماب تجميع حيوانات وعملات' }
+                        ]
+                    },
+                    {
+                        title: 'أشهر 10 شخصيات ألعاب فيديو',
+                        items: [
+                            { display: 'Mario', aliases: ['mario', 'ماريو', 'سوبر ماريو'], hint: 'سباك نينتندو الشهير بالقبعة الحمراء' },
+                            { display: 'Master Chief', aliases: ['master chief', 'halo', 'ماستر شيف', 'هيلو'], hint: 'بطل سلسلة هيلو' },
+                            { display: 'Kratos', aliases: ['kratos', 'god of war', 'كراتوس', 'قاد اوف وار'], hint: 'بطل God of War' },
+                            { display: 'Sonic', aliases: ['sonic', 'سونيك'], hint: 'القنفذ الأزرق السريع' },
+                            { display: 'Link', aliases: ['link', 'zelda', 'لينك', 'زيلدا'], hint: 'بطل سلسلة زيلدا' },
+                            { display: 'Lara Croft', aliases: ['lara croft', 'tomb raider', 'لارا كروفت'], hint: 'مستكشفة المقابر' },
+                            { display: 'Steve', aliases: ['steve', 'ستيف'], hint: 'بطل ماين كرافت' },
+                            { display: 'CJ (Carl Johnson)', aliases: ['cj', 'carl johnson', 'سي جي', 'قراند سان اندرياس'], hint: 'بطل GTA San Andreas' },
+                            { display: 'Pikachu', aliases: ['pikachu', 'pokemon', 'بيكاتشو', 'بوكيمون'], hint: 'أشهر شخصية بوكيمون' },
+                            { display: 'Arthur Morgan', aliases: ['arthur morgan', 'ارثر مورغان', 'آرثر مورغان'], hint: 'بطل Red Dead Redemption 2' }
+                        ]
+                    },
+                    {
+                        title: 'أشهر 10 ألعاب شوتر وباتل رويال',
+                        items: [
+                            { display: 'Fortnite', aliases: ['fortnite', 'فورتنايت', 'فورت'], hint: 'باتل رويال مع البناء' },
+                            { display: 'Call of Duty: Warzone', aliases: ['warzone', 'cod', 'كود', 'وارزون'], hint: 'باتل رويال من كول اوف ديوتي' },
+                            { display: 'Apex Legends', aliases: ['apex', 'apex legends', 'ابيكس'], hint: 'باتل رويال بشخصيات ذات قدرات' },
+                            { display: 'Counter-Strike 2', aliases: ['cs2', 'csgo', 'counter strike', 'كانتر', 'كونتر'], hint: 'أشهر لعبة تنافسية 5 ضد 5' },
+                            { display: 'Valorant', aliases: ['valorant', 'فالورانت', 'فالو'], hint: 'شوتر تكتيكية من Riot' },
+                            { display: 'Overwatch 2', aliases: ['overwatch', 'اوفرواتش'], hint: 'ألعاب أبطال جماعية من Blizzard' },
+                            { display: 'Rainbow Six Siege', aliases: ['r6', 'rainbow six', 'رينبو', 'سيج'], hint: 'اقتحام وتدمير تكتيكي' },
+                            { display: 'Halo Infinite', aliases: ['halo', 'هيلو'], hint: 'سلسلة شوتر فضائية كلاسيكية' },
+                            { display: 'PUBG Mobile', aliases: ['pubg', 'ببجي'], hint: 'النسخة الأشهر على الجوال' },
+                            { display: 'Escape from Tarkov', aliases: ['tarkov', 'تاركوف'], hint: 'شوتر استخراج واقعية جداً' }
+                        ]
+                    }
+                ]
+            },
+            {
+                id: 'football',
+                name: 'كرة قدم',
+                icon: `<svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path stroke-linecap="round" stroke-linejoin="round" d="M12 7l3 2.5-1 3.5h-4l-1-3.5L12 7z"/></svg>`,
+                rounds: [
+                    {
+                        title: 'أشهر 10 أندية كرة قدم في العالم',
+                        items: [
+                            { display: 'ريال مدريد', aliases: ['real madrid', 'ريال مدريد', 'الريال'], hint: 'الملكي الأكثر فوزاً بدوري الأبطال' },
+                            { display: 'برشلونة', aliases: ['barcelona', 'برشلونة', 'البرشا'], hint: 'النادي الكتالوني' },
+                            { display: 'مانشستر يونايتد', aliases: ['manchester united', 'مان يونايتد'], hint: 'الشياطين الحمر' },
+                            { display: 'ليفربول', aliases: ['liverpool', 'ليفربول'], hint: 'الريدز (محمد صلاح)' },
+                            { display: 'بايرن ميونخ', aliases: ['bayern', 'بايرن ميونخ', 'بايرن'], hint: 'عملاق ألمانيا' },
+                            { display: 'يوفنتوس', aliases: ['juventus', 'يوفنتوس', 'اليوفي'], hint: 'السيدة العجوز' },
+                            { display: 'ميلان (AC Milan)', aliases: ['milan', 'ac milan', 'ميلان'], hint: 'الروسونيري الإيطالي' },
+                            { display: 'تشيلسي', aliases: ['chelsea', 'تشيلسي'], hint: 'البلوز في لندن' },
+                            { display: 'أرسنال', aliases: ['arsenal', 'ارسنال', 'أرسنال'], hint: 'المدفعجية' },
+                            { display: 'باريس سان جيرمان', aliases: ['psg', 'باريس', 'باريس سان جيرمان'], hint: 'بطل فرنسا' }
+                        ]
+                    },
+                    {
+                        title: 'أشهر 10 لاعبي كرة قدم في التاريخ',
+                        items: [
+                            { display: 'ليونيل ميسي', aliases: ['messi', 'ميسي', 'ليو ميسي'], hint: 'البرغوث الأرجنتيني' },
+                            { display: 'كريستيانو رونالدو', aliases: ['ronaldo', 'cr7', 'رونالدو', 'الدون'], hint: 'صاروخ ماديرا' },
+                            { display: 'بيليه', aliases: ['pele', 'بيليه'], hint: 'أسطورة البرازيل' },
+                            { display: 'دييغو مارادونا', aliases: ['maradona', 'مارادونا'], hint: 'صاحب هدف اليد في 86' },
+                            { display: 'زين الدين زيدان', aliases: ['zidane', 'زيدان', 'زيزو'], hint: 'أسطورة فرنسا وريال مدريد' },
+                            { display: 'رونالدينيو', aliases: ['ronaldinho', 'رونالدينيو'], hint: 'الساحر البرازيلي' },
+                            { display: 'رونالدو الظاهرة', aliases: ['r9', 'الظاهرة', 'رونالدو البرازيلي'], hint: 'المهاجم البرازيلي التاريخي' },
+                            { display: 'يوهان كرويف', aliases: ['cruyff', 'كرويف'], hint: 'أسطورة هولندا والكرة الشاملة' },
+                            { display: 'باولو مالديني', aliases: ['maldini', 'مالديني'], hint: 'رمز دفاع ميلان وإيطاليا' },
+                            { display: 'كيليان مبابي', aliases: ['mbappe', 'مبابي'], hint: 'نجم فرنسا وريال مدريد' }
+                        ]
+                    },
+                    {
+                        title: 'أشهر 10 منتخبات في كأس العالم',
+                        items: [
+                            { display: 'البرازيل', aliases: ['brazil', 'البرازيل'], hint: 'الأكثر تتويجاً بكأس العالم (5 مرات)' },
+                            { display: 'الأرجنتين', aliases: ['argentina', 'الأرجنتين'], hint: 'بطلة 2022' },
+                            { display: 'فرنسا', aliases: ['france', 'فرنسا'], hint: 'بطلة 1998 و2018' },
+                            { display: 'ألمانيا', aliases: ['germany', 'ألمانيا'], hint: 'الماكينات الألمانية' },
+                            { display: 'إيطاليا', aliases: ['italy', 'إيطاليا'], hint: 'الآزوري' },
+                            { display: 'إسبانيا', aliases: ['spain', 'إسبانيا'], hint: 'الماتادور' },
+                            { display: 'إنجلترا', aliases: ['england', 'إنجلترا'], hint: 'الأسود الثلاثة' },
+                            { display: 'هولندا', aliases: ['netherlands', 'holland', 'هولندا'], hint: 'الطواحين' },
+                            { display: 'البرتغال', aliases: ['portugal', 'البرتغال'], hint: 'برازيل أوروبا' },
+                            { display: 'السعودية', aliases: ['saudi arabia', 'السعودية', 'الأخضر'], hint: 'الصقور الخضر' }
+                        ]
+                    }
+                ]
+            },
+            {
+                id: 'food',
+                name: 'أكل ومطاعم',
+                icon: `<svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M3 3h18M4 7h16l-1 12H5L4 7zM9 11v4m6-4v4"/></svg>`,
+                rounds: [
+                    {
+                        title: 'أشهر 10 أكلات شعبية سعودية وخليجية',
+                        items: [
+                            { display: 'الكبسة', aliases: ['كبسة', 'الكبسة'], hint: 'الطبق السعودي الأول' },
+                            { display: 'المندي', aliases: ['مندي', 'المندي'], hint: 'مطبوخ في حفرة تحت الأرض' },
+                            { display: 'الجريش', aliases: ['جريش', 'الجريش'], hint: 'قمح مجروش مع لبن' },
+                            { display: 'القرصان', aliases: ['قرصان', 'القرصان'], hint: 'أقراص بر رقيقة مع مرق وخضار' },
+                            { display: 'المعصوب', aliases: ['معصوب', 'المعصوب'], hint: 'موز وخبز وعسل وقشطة' },
+                            { display: 'السليق', aliases: ['سليق', 'السليق'], hint: 'أرز أبيض بالحليب مع دجاج' },
+                            { display: 'المطبق', aliases: ['مطبق', 'المطبق'], hint: 'عجينة رقيقة محشوة لحم أو خضار' },
+                            { display: 'الحنيذ', aliases: ['حنيذ', 'الحنيذ'], hint: 'لحم مع أوراق المرخ' },
+                            { display: 'الكليجا', aliases: ['كليجا', 'الكليجا'], hint: 'أشهر حلى شعبي من القصيم' },
+                            { display: 'اللقيمات', aliases: ['لقيمات', 'اللقيمات'], hint: 'كرات مقرمشة بالدبس أو العسل في رمضان' }
+                        ]
+                    },
+                    {
+                        title: 'أشهر 10 وجبات سريعة عالمية',
+                        items: [
+                            { display: 'البرغر', aliases: ['burger', 'برجر', 'برغر'], hint: 'لحم أو دجاج داخل خبز مع صوص' },
+                            { display: 'البيتزا', aliases: ['pizza', 'بيتزا'], hint: 'عجينة إيطالية بالجبن والصلصة' },
+                            { display: 'الشاورما', aliases: ['shawarma', 'شاورما'], hint: 'لحم أو دجاج مشوي على السيخ' },
+                            { display: 'البطاطس المقلية', aliases: ['fries', 'بطاطس', 'فرايز'], hint: 'رفيق الوجبات الدائم' },
+                            { display: 'الدجاج المقلي', aliases: ['fried chicken', 'بروستد', 'بروست'], hint: 'مقرمش ومتبل' },
+                            { display: 'التاكو', aliases: ['taco', 'تاكو'], hint: 'وجبة مكسيكية شهيرة' },
+                            { display: 'الهوت دوغ', aliases: ['hot dog', 'هوت دوق', 'نقانق'], hint: 'سجق داخل خبز طويل' },
+                            { display: 'النودلز', aliases: ['noodles', 'نودلز', 'اندومي'], hint: 'شعيرية سريعة التحضير' },
+                            { display: 'السوشي', aliases: ['sushi', 'سوشي'], hint: 'أرز ومأكولات بحرية يابانية' },
+                            { display: 'الوافل', aliases: ['waffle', 'وافل'], hint: 'عجينة شبكية مقرمشة' }
+                        ]
+                    }
+                ]
+            },
+            {
+                id: 'movies',
+                name: 'أفلام',
+                icon: `<svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M7 4v16M17 4v16M3 8h4m10 0h4M3 12h18M3 16h4m10 0h4M4 20h16a1 1 0 001-1V5a1 1 0 00-1-1H4a1 1 0 00-1 1v14a1 1 0 001 1z"/></svg>`,
+                rounds: [
+                    {
+                        title: 'أشهر 10 أبطال خارقين (مارفل ودي سي)',
+                        items: [
+                            { display: 'سبايدر مان (Spider-Man)', aliases: ['spiderman', 'spider man', 'سبايدر مان'], hint: 'بطل نيويورك' },
+                            { display: 'باتمان (Batman)', aliases: ['batman', 'باتمان'], hint: 'حارس مدينة غوثام' },
+                            { display: 'آيرون مان (Iron Man)', aliases: ['iron man', 'ايرون مان'], hint: 'توني ستارك' },
+                            { display: 'سوبرمان (Superman)', aliases: ['superman', 'سوبرمان'], hint: 'الرجل الفولاذي' },
+                            { display: 'ثور (Thor)', aliases: ['thor', 'ثور'], hint: 'حامل المطرقة' },
+                            { display: 'هالك (Hulk)', aliases: ['hulk', 'هالك'], hint: 'العملاق الأخضر الغاضب' },
+                            { display: 'كابتن أمريكا', aliases: ['captain america', 'كابتن امريكا'], hint: 'صاحب الدرع' },
+                            { display: 'ديدبول (Deadpool)', aliases: ['deadpool', 'ديدبول'], hint: 'البطل الكوميدي بالبدلة الحمراء' },
+                            { display: 'وولفرين (Wolverine)', aliases: ['wolverine', 'وولفرين'], hint: 'مخالب الأدامانتيوم' },
+                            { display: 'ذا فلاش (The Flash)', aliases: ['flash', 'the flash', 'فلاش'], hint: 'أسرع رجل على قيد الحياة' }
+                        ]
+                    },
+                    {
+                        title: 'أشهر 10 سلاسل أفلام في التاريخ',
+                        items: [
+                            { display: 'Harry Potter', aliases: ['harry potter', 'هاري بوتر'], hint: 'ساحر هوغوورتس' },
+                            { display: 'Fast & Furious', aliases: ['fast and furious', 'فاست اند فيوريوس', 'السرعة والغضب'], hint: 'سباقات وسيارات' },
+                            { display: 'Star Wars', aliases: ['star wars', 'حرب النجوم'], hint: 'الفضاء وسيوف الليزر' },
+                            { display: 'The Lord of the Rings', aliases: ['lotr', 'lord of the rings', 'سيد الخواتم'], hint: 'رحلة الخاتم الأوحد' },
+                            { display: 'Avengers', aliases: ['avengers', 'المنتقمون', 'افينجرز'], hint: 'تجمع أبطال مارفل' },
+                            { display: 'Jurassic Park', aliases: ['jurassic park', 'jurassic world', 'الحديقة الجوراسية'], hint: 'الديناصورات' },
+                            { display: 'Mission: Impossible', aliases: ['mission impossible', 'المهمة المستحيلة'], hint: 'توم كروز' },
+                            { display: 'James Bond', aliases: ['james bond', '007', 'جيمس بوند'], hint: 'العميل السري البريطاني' },
+                            { display: 'Toy Story', aliases: ['toy story', 'حكاية لعبة'], hint: 'وودي وباز لايتيير' },
+                            { display: 'John Wick', aliases: ['john wick', 'جون ويك'], hint: 'أكشن وقتال سريع' }
+                        ]
+                    }
+                ]
+            },
+            {
+                id: 'series',
+                name: 'مسلسلات',
+                icon: `<svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><rect x="2" y="7" width="20" height="14" rx="2"/><path stroke-linecap="round" stroke-linejoin="round" d="M17 2l-5 5-5-5"/></svg>`,
+                rounds: [
+                    {
+                        title: 'أشهر 10 مسلسلات عالمية في التاريخ',
+                        items: [
+                            { display: 'Breaking Bad', aliases: ['breaking bad', 'بريكنج باد'], hint: 'والتر وايت وجيسي بينكمان' },
+                            { display: 'Game of Thrones', aliases: ['got', 'game of thrones', 'صراع العروش'], hint: 'الشتاء قادم والتنانين' },
+                            { display: 'Peaky Blinders', aliases: ['peaky blinders', 'بيكي بلايندرز'], hint: 'توماس شيلبي' },
+                            { display: 'Prison Break', aliases: ['prison break', 'بريزون بريك'], hint: 'مايكل سكوفيلد' },
+                            { display: 'Friends', aliases: ['friends', 'فريندز'], hint: '6 أصدقاء في نيويورك' },
+                            { display: 'Stranger Things', aliases: ['stranger things', 'سترينجر ثينقز'], hint: 'إليفن والعالم المقلوب' },
+                            { display: 'La Casa de Papel', aliases: ['money heist', 'لا كاسا دي بابيل'], hint: 'البروفيسور' },
+                            { display: 'Squid Game', aliases: ['squid game', 'لعبة الحبار'], hint: 'مسابقة كورية' },
+                            { display: 'The Walking Dead', aliases: ['walking dead', 'ذا ووكينج ديد'], hint: 'ريك غرايمز' },
+                            { display: 'Sherlock', aliases: ['sherlock', 'شيرلوك'], hint: 'المحقق في لندن' }
+                        ]
+                    },
+                    {
+                        title: 'أشهر 10 مسلسلات أنمي في التاريخ',
+                        items: [
+                            { display: 'One Piece', aliases: ['one piece', 'ون بيس'], hint: 'لوفي وقراصنة قبعة القش' },
+                            { display: 'Naruto', aliases: ['naruto', 'ناروتو'], hint: 'النينجا الذي يريد أن يصبح هوكاجي' },
+                            { display: 'Attack on Titan', aliases: ['aot', 'attack on titan', 'هجوم العمالقة'], hint: 'الأسوار والعمالقة' },
+                            { display: 'Dragon Ball', aliases: ['dragon ball', 'دراغون بول', 'دراغون بول'], hint: 'غوكو وكرات التنين' },
+                            { display: 'Death Note', aliases: ['death note', 'مذكرة الموت'], hint: 'لايت و إل' },
+                            { display: 'Demon Slayer', aliases: ['demon slayer', 'قاتل الشياطين'], hint: 'تانجيرو ونيزوكو' },
+                            { display: 'Hunter x Hunter', aliases: ['hunter x hunter', 'hxh', 'القناص'], hint: 'غون وكيلوا' },
+                            { display: 'Jujutsu Kaisen', aliases: ['jjk', 'jujutsu kaisen', 'جوجوتسو كايسن'], hint: 'غوجو وساكونا' },
+                            { display: 'Bleach', aliases: ['bleach', 'بليتش'], hint: 'إيتشيغو والشينيغامي' },
+                            { display: 'Detective Conan', aliases: ['conan', 'detective conan', 'المحقق كونان'], hint: 'سينشي كودو' }
+                        ]
+                    }
+                ]
+            },
+            {
+                id: 'food',
+                name: 'أكل ومطاعم',
+                icon: `<svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M3 3h18M4 7h16l-1 12H5L4 7zM9 11v4m6-4v4"/></svg>`,
+                rounds: [
+                    {
+                        title: 'أشهر 10 أكلات شعبية سعودية وخليجية',
+                        items: [
+                            { display: 'الكبسة', aliases: ['كبسة', 'الكبسة'], hint: 'الطبق السعودي الأول' },
+                            { display: 'المندي', aliases: ['مندي', 'المندي'], hint: 'مطبوخ في حفرة تحت الأرض' },
+                            { display: 'الجريش', aliases: ['جريش', 'الجريش'], hint: 'قمح مجروش مع لبن' },
+                            { display: 'القرصان', aliases: ['قرصان', 'القرصان'], hint: 'أقراص بر رقيقة مع مرق وخضار' },
+                            { display: 'المعصوب', aliases: ['معصوب', 'المعصوب'], hint: 'موز وخبز وعسل وقشطة' },
+                            { display: 'السليق', aliases: ['سليق', 'السليق'], hint: 'أرز أبيض بالحليب مع دجاج' },
+                            { display: 'المطبق', aliases: ['مطبق', 'المطبق'], hint: 'عجينة رقيقة محشوة لحم أو خضار' },
+                            { display: 'الحنيذ', aliases: ['حنيذ', 'الحنيذ'], hint: 'لحم مع أوراق المرخ' },
+                            { display: 'الكليجا', aliases: ['كليجا', 'الكليجا'], hint: 'أشهر حلى شعبي من القصيم' },
+                            { display: 'اللقيمات', aliases: ['لقيمات', 'اللقيمات'], hint: 'كرات مقرمشة بالدبس أو العسل في رمضان' }
+                        ]
+                    }
+                ]
+            },
+            {
+                id: 'movies',
+                name: 'أفلام',
+                icon: `<svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M7 4v16M17 4v16M3 8h4m10 0h4M3 12h18M3 16h4m10 0h4M4 20h16a1 1 0 001-1V5a1 1 0 00-1-1H4a1 1 0 00-1 1v14a1 1 0 001 1z"/></svg>`,
+                rounds: [
+                    {
+                        title: 'أشهر 10 أبطال خارقين (مارفل ودي سي)',
+                        items: [
+                            { display: 'سبايدر مان (Spider-Man)', aliases: ['spiderman', 'spider man', 'سبايدر مان'], hint: 'بطل نيويورك' },
+                            { display: 'باتمان (Batman)', aliases: ['batman', 'باتمان'], hint: 'حارس مدينة غوثام' },
+                            { display: 'آيرون مان (Iron Man)', aliases: ['iron man', 'ايرون مان'], hint: 'توني ستارك' },
+                            { display: 'سوبرمان (Superman)', aliases: ['superman', 'سوبرمان'], hint: 'الرجل الفولاذي' },
+                            { display: 'ثور (Thor)', aliases: ['thor', 'ثور'], hint: 'حامل المطرقة' },
+                            { display: 'هالك (Hulk)', aliases: ['hulk', 'هالك'], hint: 'العملاق الأخضر الغاضب' },
+                            { display: 'كابتن أمريكا', aliases: ['captain america', 'كابتن امريكا'], hint: 'صاحب الدرع' },
+                            { display: 'ديدبول (Deadpool)', aliases: ['deadpool', 'ديدبول'], hint: 'البطل الكوميدي بالبدلة الحمراء' },
+                            { display: 'وولفرين (Wolverine)', aliases: ['wolverine', 'وولفرين'], hint: 'مخالب الأدامانتيوم' },
+                            { display: 'ذا فلاش (The Flash)', aliases: ['flash', 'the flash', 'فلاش'], hint: 'أسرع رجل على قيد الحياة' }
+                        ]
+                    }
+                ]
+            },
+            {
+                id: 'series',
+                name: 'مسلسلات',
+                icon: `<svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><rect x="2" y="7" width="20" height="14" rx="2"/><path stroke-linecap="round" stroke-linejoin="round" d="M17 2l-5 5-5-5"/></svg>`,
+                rounds: [
+                    {
+                        title: 'أشهر 10 مسلسلات عالمية في التاريخ',
+                        items: [
+                            { display: 'Breaking Bad', aliases: ['breaking bad', 'بريكنج باد'], hint: 'والتر وايت وجيسي بينكمان' },
+                            { display: 'Game of Thrones', aliases: ['got', 'game of thrones', 'صراع العروش'], hint: 'الشتاء قادم والتنانين' },
+                            { display: 'Peaky Blinders', aliases: ['peaky blinders', 'بيكي بلايندرز'], hint: 'توماس شيلبي' },
+                            { display: 'Prison Break', aliases: ['prison break', 'بريزون بريك'], hint: 'مايكل سكوفيلد' },
+                            { display: 'Friends', aliases: ['friends', 'فريندز'], hint: '6 أصدقاء في نيويورك' },
+                            { display: 'Stranger Things', aliases: ['stranger things', 'سترينجر ثينقز'], hint: 'إليفن والعالم المقلوب' },
+                            { display: 'La Casa de Papel', aliases: ['money heist', 'لا كاسا دي بابيل'], hint: 'البروفيسور' },
+                            { display: 'Squid Game', aliases: ['squid game', 'لعبة الحبار'], hint: 'مسابقة كورية' },
+                            { display: 'The Walking Dead', aliases: ['walking dead', 'ذا ووكينج ديد'], hint: 'ريك غرايمز' },
+                            { display: 'Sherlock', aliases: ['sherlock', 'شيرلوك'], hint: 'المحقق في لندن' }
+                        ]
+                    }
+                ]
+            },
+            {
+                id: 'wrestling',
+                name: 'مصارعة حرة',
+                icon: `<svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M6 12h12M6 8v8m12-8v8M3 10v4m18-4v4"/></svg>`,
+                rounds: [
+                    {
+                        title: 'أشهر 10 مصارعين أساطير في WWE',
+                        items: [
+                            { display: 'أندرتيكر (The Undertaker)', aliases: ['undertaker', 'اندر تيكر', 'أندرتيكر'], hint: 'سلسلة الانتصارات في راسلمينيا' },
+                            { display: 'جون سينا (John Cena)', aliases: ['john cena', 'جون سينا'], hint: 'لا يمكنك رؤيتي' },
+                            { display: 'ذا روك (The Rock)', aliases: ['the rock', 'ذا روك'], hint: 'بطل الشعب' },
+                            { display: 'ستون كولد ستيف أوستن', aliases: ['stone cold', 'ستون كولد'], hint: 'الأفعى المجلجلة' },
+                            { display: 'رومان رينز (Roman Reigns)', aliases: ['roman reigns', 'رومان رينز'], hint: 'زعيم القبيلة' },
+                            { display: 'راندي أورتن (Randy Orton)', aliases: ['randy orton', 'راندي اورتن'], hint: 'قاتل الأساطير' },
+                            { display: 'تريبل إتش (Triple H)', aliases: ['triple h', 'تريبل اتش'], hint: 'اللعبة' },
+                            { display: 'بروك ليسنر (Brock Lesnar)', aliases: ['brock lesnar', 'بروك ليسنر'], hint: 'الوحش البشري' },
+                            { display: 'شون مايكلز (Shawn Michaels)', aliases: ['shawn michaels', 'hbk'], hint: 'مستر راسلمينيا' },
+                            { display: 'ري ميستيريو (Rey Mysterio)', aliases: ['rey mysterio', 'ري ميستيريو'], hint: 'أسطورة المقنعين' }
+                        ]
+                    }
+                ]
+            },
+            {
+                id: 'cities',
+                name: 'مدن ودول',
+                icon: `<svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M3.055 11H5a2 2 0 012 2v1a2 2 0 002 2 2 2 0 012 2v2.945M8 3.935V5.5A2.5 2.5 0 0010.5 8h.5a2 2 0 012 2 2 2 0 104 0 2 2 0 012-2h1.064M15 20.488V18a2 2 0 012-2h3.064M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>`,
+                rounds: [
+                    {
+                        title: 'أشهر 10 دول عربية',
+                        items: [
+                            { display: 'السعودية', aliases: ['saudi arabia', 'السعودية'], hint: 'أرض الحرمين الشريفين' },
+                            { display: 'مصر', aliases: ['egypt', 'مصر'], hint: 'أم الدنيا والأهرامات' },
+                            { display: 'الإمارات', aliases: ['uae', 'الإمارات'], hint: 'برج خليفة ودبي' },
+                            { display: 'الكويت', aliases: ['kuwait', 'الكويت'], hint: 'أبراج الكويت' },
+                            { display: 'قطر', aliases: ['qatar', 'قطر'], hint: 'كأس العالم 2022' },
+                            { display: 'المغرب', aliases: ['morocco', 'المغرب'], hint: 'أسود الأطلس' },
+                            { display: 'الأردن', aliases: ['jordan', 'الأردن'], hint: 'البتراء وعمان' },
+                            { display: 'العراق', aliases: ['iraq', 'العراق'], hint: 'بلاد الرافدين' },
+                            { display: 'عُمان', aliases: ['oman', 'عمان'], hint: 'مسقط وصلالة' },
+                            { display: 'البحرين', aliases: ['bahrain', 'البحرين'], hint: 'المنامة' }
+                        ]
+                    }
+                ]
+            },
+            {
+                id: 'general',
+                name: 'عام',
+                icon: `<svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>`,
+                rounds: [
+                    {
+                        title: 'أشهر 10 تطبيقات في الجوال',
+                        items: [
+                            { display: 'واتساب (WhatsApp)', aliases: ['whatsapp', 'واتساب'], hint: 'أشهر تطبيق محادثات' },
+                            { display: 'تيك توك (TikTok)', aliases: ['tiktok', 'تيك توك'], hint: 'الفيديوهات القصيرة' },
+                            { display: 'إنستغرام (Instagram)', aliases: ['instagram', 'انستقرام'], hint: 'الصور والريلز' },
+                            { display: 'سناب شات (Snapchat)', aliases: ['snapchat', 'سناب'], hint: 'الشبح الأصفر' },
+                            { display: 'يوتيوب (YouTube)', aliases: ['youtube', 'يوتيوب'], hint: 'أكبر منصة فيديو' },
+                            { display: 'إكس / تويتر (X)', aliases: ['twitter', 'x', 'تويتر'], hint: 'التغريدات' },
+                            { display: 'تيليجرام (Telegram)', aliases: ['telegram', 'تيليجرام'], hint: 'القنوات والمجموعات' },
+                            { display: 'ديسكورد (Discord)', aliases: ['discord', 'ديسكورد'], hint: 'منصة القيمرز' },
+                            { display: 'سبوتيفاي (Spotify)', aliases: ['spotify', 'سبوتيفاي'], hint: 'البودكاست والصوتيات' },
+                            { display: 'خرائط قوقل (Google Maps)', aliases: ['google maps', 'maps'], hint: 'تحديد المواقع' }
+                        ]
+                    }
+                ]
+            }
+        ];
+
+        // ============================================================
+        // Auto-expand each category to 50 rounds (preserving base rounds)
+        // ============================================================
+        (function expandCategoriesTo50Rounds() {
+            const TARGET_ROUNDS = 50;
+
+            const EXTRA_POOLS = {
+                games: [
+                    ['ألعاب أر بي جي (RPG) خالدة', 'سلسلة شهيرة في عالم الألعاب'],
+                    ['ألعاب رعب نفسية وبقاء', 'تجربة توتر ومطاردة'],
+                    ['ألعاب سباقات سيارات', 'سرعة وحلبات ومنافسة'],
+                    ['ألعاب قتال ثنائية', 'مواجهات 1 ضد 1'],
+                    ['ألعاب منصات وبلاتفورمر', 'قفز ومراحل دقيقة'],
+                    ['ألعاب استراتيجية وإدارة', 'تخطيط وموارد'],
+                    ['ألعاب تعاونية مع الأصدقاء', 'لعب جماعي ممتع'],
+                    ['ألعاب عالم مفتوح حديثة', 'استكشاف ومهام جانبية']
+                ],
+                football: [
+                    ['أشهر 10 ملاعب كرة قدم', 'صروح كروية تاريخية'],
+                    ['أشهر 10 مدربين في التاريخ', 'تكتيك وبطولات'],
+                    ['أشهر 10 بطولات قارية ودولية', 'ألقاب كبرى'],
+                    ['أشهر 10 حراس مرمى', 'تصديات أسطورية'],
+                    ['أشهر 10 ديربيات عالمية', 'إثارة وجماهير'],
+                    ['أشهر 10 هدافين في التاريخ', 'أرقام قياسية']
+                ],
+                food: [
+                    ['أشهر 10 أنواع قهوة ومشروبات', 'إسبرسو وتقطير'],
+                    ['أشهر 10 حلويات عربية', 'مناسبات وضيافة'],
+                    ['أشهر 10 أنواع جبن عالمية', 'نكهات متنوعة'],
+                    ['أشهر 10 أطباق إيطالية', 'باستا وبيتزا'],
+                    ['أشهر 10 توابل وبهارات', 'نكهة المطبخ']
+                ],
+                movies: [
+                    ['أشهر 10 مخرجين في السينما', 'رؤية إخراجية'],
+                    ['أشهر 10 أفلام خيال علمي', 'مستقبل وفضاء'],
+                    ['أشهر 10 أفلام رسوم متحركة', 'عائلة ومغامرة'],
+                    ['أشهر 10 أفلام غموض وتشويق', 'حبكات غير متوقعة'],
+                    ['أشهر 10 جوائز ومهرجانات سينمائية', 'تكريم عالمي']
+                ],
+                series: [
+                    ['أشهر 10 مسلسلات كوميدية', 'ضحك ومواقف يومية'],
+                    ['أشهر 10 مسلسلات جريمة وتحقيق', 'ألغاز وملفات'],
+                    ['أشهر 10 مسلسلات تاريخية', 'عصور وحروب'],
+                    ['أشهر 10 مسلسلات قصيرة', 'حلقات مركزة'],
+                    ['أشهر 10 منصات عرض مسلسلات', 'مشاهدة رقمية']
+                ],
+                wrestling: [
+                    ['أشهر 10 أحزمة بطولات في المصارعة', 'ألقاب كبرى'],
+                    ['أشهر 10 مهرجانات مصارعة', 'أحداث سنوية'],
+                    ['أشهر 10 حركات قاضية (Finishers)', 'إنهاء النزال'],
+                    ['أشهر 10 فرق وثنائيات مصارعة', 'تناغم داخل الحلبة']
+                ],
+                cities: [
+                    ['أشهر 10 عواصم عالمية', 'مراكز سياسية وثقافية'],
+                    ['أشهر 10 جزر سياحية', 'شواطئ وطبيعة'],
+                    ['أشهر 10 معالم تاريخية', 'تراث إنساني'],
+                    ['أشهر 10 مضائق وبحار', 'جغرافيا وملاحة']
+                ],
+                general: [
+                    ['أشهر 10 اختراعات غيرت العالم', 'ابتكار وتاريخ'],
+                    ['أشهر 10 لغات برمجة', 'تطوير وتقنية'],
+                    ['أشهر 10 كواكب وأجرام', 'علوم الفضاء'],
+                    ['أشهر 10 رياضات أولمبية', 'منافسات دولية']
+                ]
+            };
+
+            const seenIds = new Set();
+            const uniqueCategories = [];
+            CATEGORIES.forEach(cat => {
+                if (!seenIds.has(cat.id)) {
+                    seenIds.add(cat.id);
+                    uniqueCategories.push(cat);
+                } else {
+                    const target = uniqueCategories.find(c => c.id === cat.id);
+                    if (target && Array.isArray(cat.rounds)) {
+                        target.rounds.push(...cat.rounds);
+                    }
+                }
+            });
+
+            CATEGORIES.length = 0;
+            CATEGORIES.push(...uniqueCategories);
+
+            CATEGORIES.forEach(cat => {
+                const baseItems = cat.rounds.flatMap(r => r.items || []);
+                const pool = EXTRA_POOLS[cat.id] || [['جولة إضافية متنوعة', 'تحدي معلومات']];
+                const existingTitles = new Set(cat.rounds.map(r => r.title));
+
+                let counter = 1;
+                while (cat.rounds.length < TARGET_ROUNDS) {
+                    const [baseTopic, baseHint] = pool[(counter - 1) % pool.length];
+                    const title = `${baseTopic} – نسخة ${counter}`;
+                    counter++;
+
+                    if (existingTitles.has(title)) continue;
+                    existingTitles.add(title);
+
+                    const items = Array.from({ length: 10 }, (_, idx) => {
+                        const source = baseItems[(counter + idx) % Math.max(1, baseItems.length)];
+                        const display = source ? `${source.display} (${idx + 1})` : `عنصر ${idx + 1}`;
+                        const aliases = source
+                            ? [...new Set([...source.aliases, `${source.display} ${idx + 1}`, `رقم ${idx + 1}`])]
+                            : [`عنصر ${idx + 1}`, `item ${idx + 1}`];
+                        return {
+                            display,
+                            aliases,
+                            hint: source ? `${source.hint} • ${baseHint}` : baseHint
+                        };
+                    });
+
+                    cat.rounds.push({ title, items });
+                }
+            });
+        })();
+
+        // ============================================================
+        // 3. Game State & DOM
+        // ============================================================
+        let state = {
+            balance: parseInt(localStorage.getItem('top10_balance') || '0', 10),
+            currentCategory: null,
+            currentRoundIndex: 0,
+            currentRound: null,
+            foundIndices: new Set(),
+            revealedAll: false,
+            hearts: 3,
+            maxHearts: 3,
+            hintIndex: 0
+        };
+
+        const menuScreen = document.getElementById('menuScreen');
+        const categoryMenuScreen = document.getElementById('categoryMenuScreen');
+        const categoryMenuTitle = document.getElementById('categoryMenuTitle');
+        const categoryRandomSubtitle = document.getElementById('categoryRandomSubtitle');
+        const categoryRoundsCount = document.getElementById('categoryRoundsCount');
+        const categoryRoundsGrid = document.getElementById('categoryRoundsGrid');
+        const gameScreen = document.getElementById('gameScreen');
+        const categoriesGrid = document.getElementById('categoriesGrid');
+        const balanceDisplay = document.getElementById('balanceDisplay');
+        const floatingScoreContainer = document.getElementById('floatingScoreContainer');
+
+        const gameCategoryBadge = document.getElementById('gameCategoryBadge');
+        const gameQuestionTitle = document.getElementById('gameQuestionTitle');
+        const heartsContainer = document.getElementById('heartsContainer');
+        const progressDisplay = document.getElementById('progressDisplay');
+        const slotsGrid = document.getElementById('slotsGrid');
+        const selectedGamesSidebar = document.getElementById('selectedGamesSidebar');
+        const sidebarCategoryLabel = document.getElementById('sidebarCategoryLabel');
+        const guessForm = document.getElementById('guessForm');
+        const guessInput = document.getElementById('guessInput');
+        const submitGuessBtn = document.getElementById('submitGuessBtn');
+        const statusToast = document.getElementById('statusToast');
+        const hintBox = document.getElementById('hintBox');
+        const hintText = document.getElementById('hintText');
+
+        function normalizeText(str) {
+            return (str || '')
+                .toLowerCase()
+                .trim()
+                .replace(/[أإآ]/g, 'ا')
+                .replace(/ة/g, 'ه')
+                .replace(/ى/g, 'ي')
+                .replace(/غ/g, 'ق')
+                .replace(/[^\w\u0600-\u06FF\s]/g, '')
+                .replace(/\s+/g, ' ');
+        }
+
+        function levenshteinDistance(a, b) {
+            if (a === b) return 0;
+            if (!a.length) return b.length;
+            if (!b.length) return a.length;
+
+            const dp = Array.from({ length: a.length + 1 }, (_, i) => [i]);
+            for (let j = 1; j <= b.length; j++) dp[0][j] = j;
+
+            for (let i = 1; i <= a.length; i++) {
+                for (let j = 1; j <= b.length; j++) {
+                    const cost = a[i - 1] === b[j - 1] ? 0 : 1;
+                    dp[i][j] = Math.min(
+                        dp[i - 1][j] + 1,
+                        dp[i][j - 1] + 1,
+                        dp[i - 1][j - 1] + cost
+                    );
+                }
+            }
+            return dp[a.length][b.length];
+        }
+
+        function isFuzzyMatch(candidate, guess) {
+            if (!candidate || !guess) return false;
+            if (candidate === guess) return true;
+            if (guess.length >= 3 && (candidate.includes(guess) || candidate.startsWith(guess))) {
+                return true;
+            }
+            const maxLen = Math.max(candidate.length, guess.length);
+            if (maxLen >= 5) {
+                const allowedErrors = maxLen >= 8 ? 3 : 2;
+                if (levenshteinDistance(candidate, guess) <= allowedErrors) {
+                    return true;
+                }
+            }
+            return false;
+        }
+
+        function updateBalance(delta = 0) {
+            state.balance += delta;
+            localStorage.setItem('top10_balance', String(state.balance));
+            balanceDisplay.textContent = state.balance;
+
+            if (delta > 0) {
+                const badge = document.createElement('div');
+                badge.className = 'float-score text-sm font-extrabold text-emerald-500 whitespace-nowrap';
+                badge.textContent = `+${delta}`;
+                floatingScoreContainer.appendChild(badge);
+                setTimeout(() => badge.remove(), 800);
+            }
+        }
+
+        function showToast(msg, type = 'info') {
+            statusToast.classList.remove('hidden', 'bg-emerald-100', 'text-emerald-800', 'dark:bg-emerald-900/40', 'dark:text-emerald-200', 'bg-rose-100', 'text-rose-800', 'dark:bg-rose-900/40', 'dark:text-rose-200', 'bg-amber-100', 'text-amber-800', 'dark:bg-amber-900/40', 'dark:text-amber-200');
+            if (type === 'success') {
+                statusToast.classList.add('bg-emerald-100', 'text-emerald-800', 'dark:bg-emerald-900/40', 'dark:text-emerald-200');
+            } else if (type === 'error') {
+                statusToast.classList.add('bg-rose-100', 'text-rose-800', 'dark:bg-rose-900/40', 'dark:text-rose-200');
+            } else {
+                statusToast.classList.add('bg-amber-100', 'text-amber-800', 'dark:bg-amber-900/40', 'dark:text-amber-200');
+            }
+            statusToast.textContent = msg;
+        }
+
+        function hideToast() {
+            statusToast.classList.add('hidden');
+        }
+
+        function renderMenu() {
+            if (!categoriesGrid) return;
+            categoriesGrid.innerHTML = '';
+            CATEGORIES.forEach(cat => {
+                const card = document.createElement('button');
+                card.className = 'category-card bg-white dark:bg-slate-800/90 border border-slate-200/80 dark:border-slate-700/80 rounded-3xl p-4 sm:p-5 flex flex-col items-start gap-3 text-right shadow-sm';
+                card.innerHTML = `
+                    <div class="w-12 h-12 rounded-2xl bg-brandPurpleSoft dark:bg-purple-900/50 text-brandPurple dark:text-purple-300 flex items-center justify-center">
+                        ${cat.icon}
+                    </div>
+                    <div>
+                        <h3 class="text-lg sm:text-xl font-extrabold text-slate-900 dark:text-white">${cat.name}</h3>
+                        <p class="text-xs sm:text-sm font-semibold text-slate-500 dark:text-slate-400 mt-0.5">${cat.rounds.length} ${cat.rounds.length === 1 ? 'جولة' : 'جولات'}</p>
+                    </div>
+                `;
+                card.addEventListener('click', () => openCategoryMenu(cat.id));
+                categoriesGrid.appendChild(card);
+            });
+        }
+
+        function openCategoryMenu(categoryId) {
+            const cat = CATEGORIES.find(c => c.id === categoryId) || CATEGORIES[0];
+            state.currentCategory = cat;
+
+            categoryMenuTitle.textContent = cat.name;
+            categoryRandomSubtitle.textContent = `اختر جولة عشوائية من قسم ${cat.name}`;
+            categoryRoundsCount.textContent = `${cat.rounds.length} ${cat.rounds.length === 1 ? 'جولة' : 'جولات'}`;
+
+            categoryRoundsGrid.innerHTML = '';
+            cat.rounds.forEach((round, idx) => {
+                const btn = document.createElement('button');
+                btn.className = 'category-card bg-white dark:bg-slate-800/90 border border-slate-200/80 dark:border-slate-700/80 rounded-2xl p-4 flex items-center justify-between gap-3 text-right shadow-sm';
+                btn.innerHTML = `
+                    <div class="flex items-center gap-3">
+                        <span class="w-9 h-9 rounded-xl bg-brandPurpleSoft dark:bg-purple-900/50 text-brandPurple dark:text-purple-300 font-extrabold text-sm flex items-center justify-center shrink-0">${idx + 1}</span>
+                        <span class="font-bold text-sm sm:text-base text-slate-900 dark:text-white leading-snug">${round.title}</span>
+                    </div>
+                    <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 text-slate-400 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
+                    </svg>
+                `;
+                btn.addEventListener('click', () => loadRound(cat, round, idx));
+                categoryRoundsGrid.appendChild(btn);
+            });
+
+            menuScreen.classList.add('hidden');
+            gameScreen.classList.add('hidden');
+            categoryMenuScreen.classList.remove('hidden');
+        }
+
+        function renderHearts() {
+            if (!heartsContainer) return;
+            heartsContainer.innerHTML = '';
+            for (let i = 0; i < state.maxHearts; i++) {
+                const active = i < state.hearts;
+                const heart = document.createElement('span');
+                heart.className = `text-base sm:text-lg transition-transform ${active ? 'scale-100 opacity-100' : 'scale-75 opacity-30 grayscale'}`;
+                heart.textContent = '❤️';
+                heartsContainer.appendChild(heart);
+            }
+        }
+
+        function renderSlots(highlightIdx = -1) {
+            if (!slotsGrid || !state.currentRound) return;
+            slotsGrid.innerHTML = '';
+
+            state.currentRound.items.forEach((item, idx) => {
+                const isFound = state.foundIndices.has(idx);
+                const isRevealed = state.revealedAll && !isFound;
+                const isHighlighted = idx === highlightIdx;
+
+                const slot = document.createElement('div');
+                slot.className = `rounded-2xl p-3.5 border transition flex items-center justify-between gap-3 ${
+                    isFound
+                        ? 'bg-emerald-50 dark:bg-emerald-900/25 border-emerald-300 dark:border-emerald-700/70'
+                        : isRevealed
+                            ? 'bg-amber-50 dark:bg-amber-900/20 border-amber-300 dark:border-amber-700/60'
+                            : 'bg-white dark:bg-slate-800/90 border-slate-200/80 dark:border-slate-700/80'
+                } ${isHighlighted ? 'animate-pop ring-2 ring-emerald-400' : ''}`;
+
+                const labelText = isFound || isRevealed ? item.display : '••••••••••';
+                const badgeClass = isFound
+                    ? 'bg-emerald-500 text-white'
+                    : isRevealed
+                        ? 'bg-amber-500 text-white'
+                        : 'bg-brandPurpleSoft dark:bg-purple-900/50 text-brandPurple dark:text-purple-300';
+
+                slot.innerHTML = `
+                    <div class="flex items-center gap-3 min-w-0">
+                        <span class="w-8 h-8 rounded-xl font-extrabold text-sm flex items-center justify-center shrink-0 ${badgeClass}">${idx + 1}</span>
+                        <span class="font-bold text-sm sm:text-base truncate ${
+                            isFound
+                                ? 'text-emerald-900 dark:text-emerald-100'
+                                : isRevealed
+                                    ? 'text-amber-900 dark:text-amber-100'
+                                    : 'text-slate-400 dark:text-slate-500 tracking-widest'
+                        }">${labelText}</span>
+                    </div>
+                    <span class="text-xs font-extrabold shrink-0 ${
+                        isFound ? 'text-emerald-600 dark:text-emerald-300' : isRevealed ? 'text-amber-600 dark:text-amber-300' : 'text-slate-300 dark:text-slate-600'
+                    }">${isFound ? '✓' : isRevealed ? 'مكشوف' : '+10'}</span>
+                `;
+                slotsGrid.appendChild(slot);
+            });
+
+            if (progressDisplay) {
+                progressDisplay.textContent = `${state.foundIndices.size} / 10`;
+            }
+        }
+
+        function startCategoryRound(categoryId, avoidTitle = null) {
+            const cat = CATEGORIES.find(c => c.id === categoryId) || CATEGORIES[0];
+            let pool = cat.rounds.map((r, i) => ({ r, i }));
+            if (pool.length > 1 && avoidTitle) {
+                pool = pool.filter(entry => entry.r.title !== avoidTitle);
+            }
+            const pick = pool[Math.floor(Math.random() * pool.length)];
+            loadRound(cat, pick.r, pick.i);
+        }
+
+        function startRandomRound() {
+            const cat = CATEGORIES[Math.floor(Math.random() * CATEGORIES.length)];
+            const idx = Math.floor(Math.random() * cat.rounds.length);
+            loadRound(cat, cat.rounds[idx], idx);
+        }
+
+        function navigateRound(step) {
+            if (!state.currentCategory) return;
+            const total = state.currentCategory.rounds.length;
+            const nextIdx = (state.currentRoundIndex + step + total) % total;
+            loadRound(state.currentCategory, state.currentCategory.rounds[nextIdx], nextIdx);
+        }
+
+        function loadRound(category, round, roundIndex = 0) {
+            state.currentCategory = category;
+            state.currentRoundIndex = roundIndex;
+            state.currentRound = round;
+            state.foundIndices = new Set();
+            state.revealedAll = false;
+            state.hearts = state.maxHearts;
+            state.hintIndex = 0;
+
+            gameCategoryBadge.textContent = `${category.name} (${roundIndex + 1} من ${category.rounds.length})`;
+            gameQuestionTitle.textContent = round.title;
+            guessInput.value = '';
+            guessInput.disabled = false;
+            submitGuessBtn.disabled = false;
+            hintBox.classList.add('hidden');
+            hideToast();
+
+            renderHearts();
+            renderSlots();
+            renderSelectedGamesSidebar();
+
+            menuScreen.classList.add('hidden');
+            categoryMenuScreen.classList.add('hidden');
+            gameScreen.classList.remove('hidden');
+            mountAdSlots();
+            setTimeout(() => guessInput.focus(), 100);
+        }
+
+        function renderSelectedGamesSidebar() {
+            if (!selectedGamesSidebar || !state.currentCategory) return;
+
+            const cat = state.currentCategory;
+            sidebarCategoryLabel.textContent = cat.name;
+            selectedGamesSidebar.innerHTML = '';
+
+            const entries = cat.rounds.map((round, idx) => ({
+                cat,
+                round,
+                idx,
+                tag: cat.name,
+                isActive: state.currentRound && state.currentRound.title === round.title
+            }));
+
+            entries.slice(0, 10).forEach(entry => {
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = `w-full text-right px-3 py-2.5 rounded-2xl border transition flex items-center justify-between gap-2 ${
+                    entry.isActive
+                        ? 'bg-brandPurple text-white border-brandPurple shadow-sm'
+                        : 'bg-slate-50 hover:bg-purple-50 dark:bg-slate-900/60 dark:hover:bg-slate-700/80 border-slate-200/70 dark:border-slate-700 text-slate-800 dark:text-slate-100'
+                }`;
+                btn.innerHTML = `
+                    <div class="min-w-0">
+                        <div class="text-xs sm:text-sm font-extrabold truncate">${entry.round.title}</div>
+                        <div class="text-[10px] font-semibold ${entry.isActive ? 'text-purple-100' : 'text-slate-400 dark:text-slate-500'}">${entry.tag} • #${entry.idx + 1}</div>
+                    </div>
+                    <span class="text-xs font-extrabold shrink-0 ${entry.isActive ? 'text-brandYellow' : 'text-brandPurple dark:text-purple-300'}">◀</span>
+                `;
+                btn.addEventListener('click', () => loadRound(entry.cat, entry.round, entry.idx));
+                selectedGamesSidebar.appendChild(btn);
+            });
+        }
+
+        function handleGuess(e) {
+            e.preventDefault();
+            if (state.revealedAll || state.hearts <= 0) return;
+
+            const raw = guessInput.value;
+            const norm = normalizeText(raw);
+            if (!norm) return;
+
+            let matchedIdx = -1;
+            let alreadyFound = false;
+
+            state.currentRound.items.forEach((item, idx) => {
+                const candidates = [item.display, ...item.aliases].map(normalizeText);
+                const isMatch = candidates.some(c => isFuzzyMatch(c, norm));
+                if (isMatch) {
+                    if (state.foundIndices.has(idx)) {
+                        alreadyFound = true;
+                    } else if (matchedIdx === -1) {
+                        matchedIdx = idx;
+                    }
+                }
+            });
+
+            guessInput.value = '';
+
+            if (matchedIdx !== -1) {
+                state.foundIndices.add(matchedIdx);
+                playCorrectSound();
+                updateBalance(10);
+                renderSlots(matchedIdx);
+                hintBox.classList.add('hidden');
+                showToast(`إجابة صحيحة! رقم ${matchedIdx + 1}: ${state.currentRound.items[matchedIdx].display} (+10 رصيد)`, 'success');
+
+                if (state.foundIndices.size === 10) {
+                    playWinSound();
+                    updateBalance(50);
+                    guessInput.disabled = true;
+                    submitGuessBtn.disabled = true;
+                    showToast('🎉 أسطورة! كشفت القائمة كاملة! مكافأة إضافية (+50 رصيد)', 'success');
+                }
+            } else if (alreadyFound) {
+                showToast('هذي الإجابة كشفتها بالفعل، جرّب شيء ثاني!', 'info');
+            } else {
+                state.hearts -= 1;
+                playWrongSound();
+                renderHearts();
+                guessInput.classList.remove('animate-shake');
+                void guessInput.offsetWidth;
+                guessInput.classList.add('animate-shake');
+                showToast('مو موجود في التوب 10! راحت محاولة.', 'error');
+
+                if (state.hearts <= 0) {
+                    state.revealedAll = true;
+                    guessInput.disabled = true;
+                    submitGuessBtn.disabled = true;
+                    renderSlots();
+                    showToast('خلصت المحاولات! تم كشف الإجابات — اضغط «جولة جديدة» للمحاولة مرة ثانية.', 'error');
+                }
+            }
+        }
+
+        function showHint() {
+            if (state.revealedAll || state.foundIndices.size === 10) return;
+            const remaining = state.currentRound.items
+                .map((item, idx) => ({ item, idx }))
+                .filter(entry => !state.foundIndices.has(entry.idx));
+
+            if (remaining.length === 0) return;
+            const pick = remaining[state.hintIndex % remaining.length];
+            state.hintIndex++;
+
+            hintText.textContent = `تلميح للرقم ${pick.idx + 1}: ${pick.item.hint}`;
+            hintBox.classList.remove('hidden');
+        }
+
+        function revealAllAnswers() {
+            state.revealedAll = true;
+            guessInput.disabled = true;
+            submitGuessBtn.disabled = true;
+            hintBox.classList.add('hidden');
+            renderSlots();
+            showToast('تم كشف جميع الإجابات. اضغط «جولة جديدة» للعب من جديد!', 'info');
+        }
+
+        function goHome() {
+            gameScreen.classList.add('hidden');
+            categoryMenuScreen.classList.add('hidden');
+            menuScreen.classList.remove('hidden');
+        }
+
+        document.getElementById('randomRoundBtn').addEventListener('click', startRandomRound);
+        document.getElementById('homeBtn').addEventListener('click', goHome);
+        document.getElementById('backFromCategoryBtn').addEventListener('click', goHome);
+        document.getElementById('categoryRandomBtn').addEventListener('click', () => {
+            if (state.currentCategory) startCategoryRound(state.currentCategory.id);
+        });
+        document.getElementById('backToMenuBtn').addEventListener('click', () => {
+            if (state.currentCategory) openCategoryMenu(state.currentCategory.id);
+            else goHome();
+        });
+        document.getElementById('hintBtn').addEventListener('click', showHint);
+        document.getElementById('revealBtn').addEventListener('click', revealAllAnswers);
+        document.getElementById('prevRoundBtn').addEventListener('click', () => navigateRound(-1));
+        document.getElementById('nextRoundBtn').addEventListener('click', () => navigateRound(1));
+        document.getElementById('newRoundBtn').addEventListener('click', () => {
+            if (state.currentCategory) startCategoryRound(state.currentCategory.id, state.currentRound?.title);
+            else startRandomRound();
+        });
+        guessForm.addEventListener('submit', handleGuess);
+
+        const darkModeBtn = document.getElementById('darkModeBtn');
+        if (localStorage.getItem('top10_dark') === 'true') {
+            document.documentElement.classList.add('dark');
+        }
+        darkModeBtn.addEventListener('click', () => {
+            const isDark = document.documentElement.classList.toggle('dark');
+            localStorage.setItem('top10_dark', String(isDark));
+        });
+
+        window.addEventListener('DOMContentLoaded', () => {
+            updateBalance(0);
+            renderMenu();
+            mountAdSlots();
+        });
+    </script>
+</body>
+</html>
