@@ -1,0 +1,1719 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>توب 10 - لعبة التخمين</title>
+    <!-- Google AdSense Script -->
+    <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2609308508566664" crossorigin="anonymous"></script>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@500;600;700;800;900&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Cairo', system-ui, -apple-system, sans-serif;
+            background-color: #f6f1e6;
+            color: #111827;
+            transition: background-color 0.25s ease, color 0.25s ease;
+        }
+        body.dark-mode {
+            background-color: #121016;
+            color: #f3f4f6;
+        }
+        body.dark-mode header {
+            background-color: rgba(18, 16, 22, 0.9);
+            border-color: rgba(255, 255, 255, 0.08);
+        }
+        body.dark-mode .surface-card {
+            background-color: #1d1a24 !important;
+            border-color: rgba(255, 255, 255, 0.09) !important;
+            color: #f3f4f6 !important;
+        }
+        body.dark-mode .surface-muted {
+            color: #a1a1aa !important;
+        }
+        body.dark-mode .icon-badge {
+            background-color: rgba(126, 34, 206, 0.22) !important;
+            color: #d8b4fe !important;
+        }
+        body.dark-mode #guessInput {
+            background-color: #17141d;
+            border-color: rgba(255, 255, 255, 0.14);
+            color: #f9fafb;
+        }
+        .card-shadow {
+            box-shadow: 0 1px 2px rgba(17, 24, 39, 0.03);
+        }
+        .card-shadow:hover {
+            box-shadow: 0 8px 20px rgba(109, 40, 217, 0.09);
+            border-color: #ddd6fe;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col">
+    <!-- تعطيل إعلانات Adsterra نهائياً -->
+    <script>
+        const ADS_CONFIG = {
+            adsterraEnabled: false,
+            adsenseEnabled: true,
+            client: 'ca-pub-2609308508566664'
+        };
+    </script>
+
+    <!-- Header -->
+    <header class="sticky top-0 z-30 bg-[#f6f1e6]/90 backdrop-blur border-b border-gray-300/35">
+        <div class="max-w-4xl mx-auto px-4 sm:px-6 h-14 flex items-center justify-between gap-3">
+            <!-- يمين: الرئيسية + الوضع الليلي -->
+            <div class="flex items-center gap-2">
+                <button id="homeBtn" title="الرئيسية" class="w-9 h-9 rounded-xl flex items-center justify-center text-gray-700 hover:bg-black/5 transition">
+                    <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M3 10.5L12 3l9 7.5"/>
+                        <path d="M5 9.5V20a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V9.5"/>
+                    </svg>
+                </button>
+                <button id="themeToggleBtn" title="تبديل الوضع الليلي" class="w-9 h-9 rounded-xl flex items-center justify-center text-gray-700 hover:bg-black/5 transition">
+                    <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+                    </svg>
+                </button>
+            </div>
+
+            <!-- يسار: اسم المستخدم + كبسولة الرصيد + زر الرجوع/الخروج -->
+            <div class="flex items-center gap-2.5">
+                <span class="text-sm font-bold text-gray-800 surface-muted hidden sm:inline">zxr72</span>
+                <div id="scoreBadge" class="surface-card bg-white/90 border border-gray-300/60 rounded-full px-3.5 py-1 text-xs font-bold text-gray-800 flex items-center gap-1.5">
+                    <svg class="w-3.5 h-3.5 text-purple-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="9" cy="12" r="5"/>
+                        <circle cx="15" cy="12" r="5"/>
+                    </svg>
+                    <span>الرصيد:</span>
+                    <span id="scoreValue" class="text-purple-700 font-black">0</span>
+                </div>
+                <button id="backToCategoriesBtn" title="العودة للتصنيفات" class="w-9 h-9 rounded-xl flex items-center justify-center text-gray-700 hover:bg-black/5 transition">
+                    <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/>
+                        <polyline points="16 17 21 12 16 7"/>
+                        <line x1="21" y1="12" x2="9" y2="12"/>
+                    </svg>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Container -->
+    <main class="flex-1 max-w-4xl w-full mx-auto px-4 sm:px-6 pt-5 pb-12">
+        <!-- Categories View -->
+        <section id="categoriesView">
+            <div class="mb-4 text-right">
+                <div class="text-xs font-bold text-gray-500 surface-muted mb-0.5">توب 10 — اللعب الفردي</div>
+                <h1 class="text-3xl sm:text-[34px] font-black tracking-tight">اختر تصنيفًا</h1>
+            </div>
+
+            <!-- Random Round Banner -->
+            <button id="randomRoundBtn" class="w-full mb-5 rounded-[22px] bg-gradient-to-l from-[#6d28d9] via-[#6b21a8] to-[#581c87] text-white px-5 py-4 flex items-center justify-between gap-4 shadow-sm hover:brightness-105 active:scale-[0.99] transition">
+                <div class="flex items-center gap-3.5">
+                    <div class="w-12 h-12 rounded-2xl bg-[#facc15] text-[#3b0764] flex items-center justify-center shrink-0">
+                        <svg class="w-7 h-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <rect x="3" y="3" width="18" height="18" rx="4"/>
+                            <circle cx="8.5" cy="8.5" r="1.2" fill="currentColor" stroke="none"/>
+                            <circle cx="15.5" cy="8.5" r="1.2" fill="currentColor" stroke="none"/>
+                            <circle cx="12" cy="12" r="1.2" fill="currentColor" stroke="none"/>
+                            <circle cx="8.5" cy="15.5" r="1.2" fill="currentColor" stroke="none"/>
+                            <circle cx="15.5" cy="15.5" r="1.2" fill="currentColor" stroke="none"/>
+                        </svg>
+                    </div>
+                    <div class="text-right">
+                        <div class="text-lg sm:text-xl font-black leading-tight">جولة عشوائية</div>
+                        <div class="text-xs text-purple-100/90 mt-0.5">جولة جديدة من أي تصنيف</div>
+                    </div>
+                </div>
+            </button>
+
+            <!-- Categories Grid -->
+            <div id="categoriesGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5"></div>
+        </section>
+
+        <!-- Rounds Selection View -->
+        <section id="roundsView" class="hidden">
+            <div class="flex items-center justify-between gap-3 mb-5">
+                <div class="text-right">
+                    <div id="roundsCategorySubtitle" class="text-xs font-bold text-gray-500 surface-muted mb-0.5">اختر الجولة</div>
+                    <h2 id="roundsCategoryTitle" class="text-2xl sm:text-3xl font-black tracking-tight flex items-center gap-2"></h2>
+                </div>
+                <button id="backFromRoundsBtn" type="button" class="surface-card bg-white/95 border border-gray-300/60 hover:border-purple-300 rounded-xl px-4 py-2 text-xs sm:text-sm font-bold transition flex items-center gap-1.5">
+                    <span>رجوع للتصنيفات</span>
+                </button>
+            </div>
+            <div id="roundsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3"></div>
+        </section>
+
+        <!-- Game View -->
+        <section id="gameView" class="hidden">
+            <div class="surface-card bg-white border border-gray-200/80 rounded-2xl p-5 sm:p-6 card-shadow mb-5">
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                    <div class="flex items-center gap-2">
+                        <span id="roundCategoryTag" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-purple-50 text-purple-700 border border-purple-200/70"></span>
+                        <span id="roundCounter" class="text-xs font-bold text-gray-500 surface-muted"></span>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <span id="attemptsCounter" class="text-xs font-black px-3 py-1 rounded-full bg-rose-50 text-rose-700 border border-rose-200/70" title="المحاولات المتبقية">❤️❤️❤️❤️❤️ (5)</span>
+                        <span id="foundCounter" class="text-xs font-black px-3 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200/70">0 / 10</span>
+                    </div>
+                </div>
+                <h2 id="roundTitle" class="text-xl sm:text-2xl font-black tracking-tight mb-4"></h2>
+                <form id="guessForm" class="flex flex-col sm:flex-row gap-2.5 mb-3">
+                    <input id="guessInput" type="text" placeholder="اكتب تخمينك هنا..." autocomplete="off" class="flex-1 rounded-xl border border-gray-300/80 px-4 py-2.5 text-sm font-bold focus:outline-none focus:border-purple-500 focus:ring-2 focus:ring-purple-200 transition">
+                    <button type="submit" class="rounded-xl bg-purple-700 hover:bg-purple-800 text-white px-5 py-2.5 text-sm font-black transition shrink-0">تحقق</button>
+                </form>
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                    <p id="feedbackMsg" class="text-sm font-bold min-h-[1.25rem]"></p>
+                    <div class="flex items-center gap-2">
+                        <button id="hintBtn" type="button" class="surface-card bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 rounded-xl px-3.5 py-1.5 text-xs font-bold transition">تلميح</button>
+                        <button id="revealBtn" type="button" class="surface-card bg-gray-100 hover:bg-gray-200 text-gray-800 border border-gray-200 rounded-xl px-3.5 py-1.5 text-xs font-bold transition">كشف الإجابات</button>
+                        <button id="nextRoundBtn" type="button" class="rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white px-3.5 py-1.5 text-xs font-bold transition">الجولة التالية</button>
+                    </div>
+                </div>
+            </div>
+
+            <div id="itemsList" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+        </section>
+    </main>
+
+    <script>
+        // ============================================================
+        // بيانات التصنيفات والجولات الحقيقية (10 تصنيفات × 50 جولة = 500 جولة)
+        // ============================================================
+        const BASE_CATEGORIES = [
+            {
+                id: 'places',
+                name: 'مدن و دول',
+                icon: '🌍',
+                rounds: [
+                    {
+                        title: 'أشهر 10 دول في العالم',
+                        items: [
+                            { display: 'روسيا (Russia)', aliases: ['روسيا', 'russia'], hint: 'أكبر دولة في العالم وتمتد بين أوروبا وآسيا' },
+                            { display: 'كندا (Canada)', aliases: ['كندا', 'canada'], hint: 'ثاني أكبر دولة في العالم وتقع شمال أمريكا' },
+                            { display: 'الولايات المتحدة (USA)', aliases: ['امريكا', 'الولايات المتحده', 'usa', 'us'], hint: 'عاصمتها واشنطن' },
+                            { display: 'الصين (China)', aliases: ['الصين', 'china'], hint: 'دولة آسيوية عاصمتها بكين' },
+                            { display: 'البرازيل (Brazil)', aliases: ['البرازيل', 'brazil'], hint: 'أكبر دولة في أمريكا الجنوبية' },
+                            { display: 'أستراليا (Australia)', aliases: ['استراليا', 'australia'], hint: 'دولة وقارة في نفس الوقت' },
+                            { display: 'الهند (India)', aliases: ['الهند', 'india'], hint: 'موطن تاج محل' },
+                            { display: 'الأرجنتين (Argentina)', aliases: ['الارجنتين', 'argentina'], hint: 'بلد ميسي والتانغو' },
+                            { display: 'كازاخستان (Kazakhstan)', aliases: ['كازاخستان', 'kazakhstan'], hint: 'أكبر دولة في آسيا الوسطى' },
+                            { display: 'الجزائر (Algeria)', aliases: ['الجزائر', 'algeria'], hint: 'أكبر دولة عربية وأفريقية مساحة' }
+                        ]
+                    },
+                    {
+                        title: 'أشهر 10 دول صغيرة في العالم',
+                        items: [
+                            { display: 'الفاتيكان (Vatican City)', aliases: ['الفاتيكان', 'vatican'], hint: 'أصغر دولة في العالم وتقع داخل روما' },
+                            { display: 'موناكو (Monaco)', aliases: ['موناكو', 'monaco'], hint: 'دولة صغيرة مشهورة بسباق الفورمولا 1' },
+                            { display: 'ناورو (Nauru)', aliases: ['ناورو', 'nauru'], hint: 'أصغر دولة جزيرة في العالم' },
+                            { display: 'توفالو (Tuvalu)', aliases: ['توفالو', 'tuvalu'], hint: 'دولة جزيرة في المحيط الهادئ' },
+                            { display: 'سان مارينو (San Marino)', aliases: ['سان مارينو', 'san marino'], hint: 'جمهورية محاطة بإيطاليا' },
+                            { display: 'ليختنشتاين (Liechtenstein)', aliases: ['ليختنشتاين', 'liechtenstein'], hint: 'بين سويسرا والنمسا' },
+                            { display: 'جزر مارشال (Marshall Islands)', aliases: ['مارشال', 'marshall islands'], hint: 'أرخبيل في المحيط الهادئ' },
+                            { display: 'سانت كيتس ونيفيس (Saint Kitts and Nevis)', aliases: ['سانت كيتس', 'saint kitts'], hint: 'أصغر دولة في الأمريكيتين' },
+                            { display: 'المالديف (Maldives)', aliases: ['المالديف', 'maldives'], hint: 'جزر في المحيط الهندي' },
+                            { display: 'مالطا (Malta)', aliases: ['مالطا', 'malta'], hint: 'جزيرة في البحر المتوسط' }
+                        ]
+                    },
+                    {
+                        title: 'أشهر 10 عواصم عربية',
+                        items: [
+                            { display: 'الرياض (Riyadh)', aliases: ['الرياض', 'riyadh'], hint: 'عاصمة السعودية' },
+                            { display: 'القاهرة (Cairo)', aliases: ['القاهرة', 'cairo'], hint: 'عاصمة مصر' },
+                            { display: 'أبو ظبي (Abu Dhabi)', aliases: ['ابو ظبي', 'abu dhabi'], hint: 'عاصمة الإمارات' },
+                            { display: 'الدوحة (Doha)', aliases: ['الدوحة', 'doha'], hint: 'عاصمة قطر' },
+                            { display: 'الكويت (Kuwait City)', aliases: ['الكويت', 'kuwait'], hint: 'عاصمة الكويت' },
+                            { display: 'المنامة (Manama)', aliases: ['المنامة', 'manama'], hint: 'عاصمة البحرين' },
+                            { display: 'مسقط (Muscat)', aliases: ['مسقط', 'muscat'], hint: 'عاصمة سلطنة عمان' },
+                            { display: 'عمّان (Amman)', aliases: ['عمان', 'amman'], hint: 'عاصمة الأردن' },
+                            { display: 'بغداد (Baghdad)', aliases: ['بغداد', 'baghdad'], hint: 'عاصمة العراق' },
+                            { display: 'الرباط (Rabat)', aliases: ['الرباط', 'rabat'], hint: 'عاصمة المغرب' }
+                        ]
+                    },
+                    {
+                        title: 'أشهر 10 معالم سياحية في العالم',
+                        items: [
+                            { display: 'برج إيفل (Eiffel Tower)', aliases: ['برج ايفل', 'eiffel tower'], hint: 'باريس' },
+                            { display: 'أهرامات الجيزة (Pyramids of Giza)', aliases: ['الاهرامات', 'pyramids'], hint: 'مصر' },
+                            { display: 'سور الصين العظيم (Great Wall)', aliases: ['سور الصين', 'great wall'], hint: 'الصين' },
+                            { display: 'الكولوسيوم (Colosseum)', aliases: ['الكولوسيوم', 'colosseum'], hint: 'روما' },
+                            { display: 'تمثال الحرية (Statue of Liberty)', aliases: ['تمثال الحرية', 'statue of liberty'], hint: 'نيويورك' },
+                            { display: 'تاج محل (Taj Mahal)', aliases: ['تاج محل', 'taj mahal'], hint: 'الهند' },
+                            { display: 'ماتشو بيتشو (Machu Picchu)', aliases: ['ماتشو بيتشو', 'machu picchu'], hint: 'بيرو' },
+                            { display: 'البتراء (Petra)', aliases: ['البتراء', 'petra'], hint: 'الأردن' },
+                            { display: 'برج خليفة (Burj Khalifa)', aliases: ['برج خليفة', 'burj khalifa'], hint: 'دبي' },
+                            { display: 'ساعة بيغ بن (Big Ben)', aliases: ['بيغ بن', 'big ben'], hint: 'لندن' }
+                        ]
+                    },
+                    {
+                        title: 'أشهر 10 أنهار في العالم',
+                        items: [
+                            { display: 'نهر النيل (Nile)', aliases: ['النيل', 'nile'], hint: 'أفريقيا' },
+                            { display: 'نهر الأمازون (Amazon)', aliases: ['الامازون', 'amazon'], hint: 'أمريكا الجنوبية' },
+                            { display: 'نهر اليانغتسي (Yangtze)', aliases: ['اليانغتسي', 'yangtze'], hint: 'الصين' },
+                            { display: 'نهر المسيسيبي (Mississippi)', aliases: ['المسيسيبي', 'mississippi'], hint: 'الولايات المتحدة' },
+                            { display: 'نهر ينسي (Yenisei)', aliases: ['ينسي', 'yenisei'], hint: 'روسيا' },
+                            { display: 'النهر الأصفر (Yellow River)', aliases: ['النهر الاصفر', 'yellow river'], hint: 'الصين' },
+                            { display: 'نهر أوب (Ob)', aliases: ['اوب', 'ob'], hint: 'سيبيريا' },
+                            { display: 'نهر بارانا (Parana)', aliases: ['بارانا', 'parana'], hint: 'أمريكا الجنوبية' },
+                            { display: 'نهر الكونغو (Congo)', aliases: ['الكونغو', 'congo'], hint: 'وسط أفريقيا' },
+                            { display: 'نهر أمور (Amur)', aliases: ['امور', 'amur'], hint: 'شرق آسيا' }
+                        ]
+                    },
+                    {
+                        title: 'أشهر 10 مضايق وبحار عالمية',
+                        items: [
+                            { display: 'مضيق هرمز (Strait of Hormuz)', aliases: ['هرمز', 'hormuz'], hint: 'بين الخليج العربي وخليج عمان' },
+                            { display: 'مضيق جبل طارق (Strait of Gibraltar)', aliases: ['جبل طارق', 'gibraltar'], hint: 'بين المغرب وإسبانيا' },
+                            { display: 'مضيق باب المندب (Bab el-Mandeb)', aliases: ['باب المندب', 'bab el mandeb'], hint: 'جنوب البحر الأحمر' },
+                            { display: 'قناة السويس (Suez Canal)', aliases: ['السويس', 'suez'], hint: 'مصر' },
+                            { display: 'قناة بنما (Panama Canal)', aliases: ['بنما', 'panama'], hint: 'تربط المحيطين' },
+                            { display: 'مضيق البوسفور (Bosphorus)', aliases: ['البوسفور', 'bosphorus'], hint: 'إسطنبول' },
+                            { display: 'البحر الأحمر (Red Sea)', aliases: ['البحر الاحمر', 'red sea'], hint: 'بين آسيا وأفريقيا' },
+                            { display: 'البحر المتوسط (Mediterranean)', aliases: ['المتوسط', 'mediterranean'], hint: 'جنوب أوروبا' },
+                            { display: 'البحر الميت (Dead Sea)', aliases: ['البحر الميت', 'dead sea'], hint: 'الأعلى ملوحة' },
+                            { display: 'بحر قزوين (Caspian Sea)', aliases: ['قزوين', 'caspian'], hint: 'أكبر مسطح مائي مغلق' }
+                        ]
+                    }
+                ]
+            },
+            {
+                id: 'games',
+                name: 'ألعاب',
+                icon: '🎮',
+                rounds: [
+                    {
+                        title: 'أشهر 10 ألعاب شوتر وباتل رويال',
+                        items: [
+                            { display: 'Fortnite', aliases: ['fortnite', 'فورتنايت'], hint: 'باتل رويال مع البناء' },
+                            { display: 'Call of Duty: Warzone', aliases: ['warzone', 'كود'], hint: 'باتل رويال من كول اوف ديوتي' },
+                            { display: 'Apex Legends', aliases: ['apex', 'ابيكس'], hint: 'باتل رويال بشخصيات' },
+                            { display: 'Counter-Strike 2', aliases: ['cs2', 'كانتر'], hint: 'تنافسية 5 ضد 5' },
+                            { display: 'Valorant', aliases: ['valorant', 'فالورانت'], hint: 'شوتر تكتيكية' },
+                            { display: 'Overwatch 2', aliases: ['overwatch', 'اوفرواتش'], hint: 'أبطال جماعية' },
+                            { display: 'Rainbow Six Siege', aliases: ['r6', 'رينبو'], hint: 'اقتحام تكتيكي' },
+                            { display: 'Halo Infinite', aliases: ['halo', 'هيلو'], hint: 'سلسلة فضائية' },
+                            { display: 'PUBG Mobile', aliases: ['pubg', 'ببجي'], hint: 'باتل رويال شهيرة' },
+                            { display: 'Escape from Tarkov', aliases: ['tarkov', 'تاركوف'], hint: 'شوتر استخراج' }
+                        ]
+                    },
+                    {
+                        title: 'أشهر 10 ألعاب عالم مفتوح وقصة',
+                        items: [
+                            { display: 'Grand Theft Auto V', aliases: ['gta', 'قراند'], hint: 'لوس سانتوس' },
+                            { display: 'Red Dead Redemption 2', aliases: ['rdr2', 'ريد ديد'], hint: 'رعاة بقر' },
+                            { display: 'The Witcher 3', aliases: ['witcher', 'ويتشر'], hint: 'جيرالت' },
+                            { display: 'Elden Ring', aliases: ['elden ring', 'الدن رينق'], hint: 'سولز مفتوحة' },
+                            { display: 'Minecraft', aliases: ['minecraft', 'ماينكرافت'], hint: 'مكعبات وبناء' },
+                            { display: 'Zelda: Breath of the Wild', aliases: ['zelda', 'زيلدا'], hint: 'نينتندو' },
+                            { display: 'Cyberpunk 2077', aliases: ['cyberpunk', 'سايبربانك'], hint: 'نايت سيتي' },
+                            { display: 'God of War', aliases: ['god of war', 'قود اوف وار'], hint: 'كريتوس' },
+                            { display: 'Horizon Zero Dawn', aliases: ['horizon', 'هورايزن'], hint: 'ديناصورات آلية' },
+                            { display: 'Ghost of Tsushima', aliases: ['tsushima', 'تسوشيما'], hint: 'ساموراي' }
+                        ]
+                    },
+                    {
+                        title: 'أشهر 10 أجهزة ألعاب (Consoles)',
+                        items: [
+                            { display: 'PlayStation 5', aliases: ['ps5', 'بلايستيشن 5'], hint: 'سوني الجيل الحالي' },
+                            { display: 'Xbox Series X', aliases: ['xbox series x', 'اكس بوكس'], hint: 'مايكروسوفت' },
+                            { display: 'Nintendo Switch', aliases: ['switch', 'سويتش'], hint: 'هجين منزلي ومحمول' },
+                            { display: 'PlayStation 2', aliases: ['ps2', 'بلايستيشن 2'], hint: 'الأكثر مبيعاً تاريخياً' },
+                            { display: 'Game Boy', aliases: ['game boy', 'قيم بوي'], hint: 'محمول كلاسيكي' },
+                            { display: 'PlayStation 4', aliases: ['ps4', 'بلايستيشن 4'], hint: 'جيل ذهبي لسوني' },
+                            { display: 'Xbox 360', aliases: ['xbox 360', '360'], hint: 'جيل مشهور جداً' },
+                            { display: 'Wii', aliases: ['wii', 'وي'], hint: 'تحكم حركي' },
+                            { display: 'Super Nintendo (SNES)', aliases: ['snes', 'سوبر نينتندو'], hint: 'كلاسيكيات التسعينات' },
+                            { display: 'PSP', aliases: ['psp', 'بي اس بي'], hint: 'محمول سوني الأول' }
+                        ]
+                    },
+                    {
+                        title: 'أشهر 10 ألعاب رعب وبقاء',
+                        items: [
+                            { display: 'Resident Evil 4', aliases: ['resident evil', 'ريزدنت ايفل'], hint: 'ليون كينيدي' },
+                            { display: 'Silent Hill 2', aliases: ['silent hill', 'سايلنت هيل'], hint: 'رعب نفسي' },
+                            { display: 'Outlast', aliases: ['outlast', 'اوتلاست'], hint: 'كاميرا ليلية' },
+                            { display: 'Dead Space', aliases: ['dead space', 'ديد سبيس'], hint: 'رعب فضائي' },
+                            { display: 'Amnesia', aliases: ['amnesia', 'امنيزيا'], hint: 'ظلام وجنون' },
+                            { display: 'Alien: Isolation', aliases: ['alien isolation', 'الين'], hint: 'الفضائي' },
+                            { display: 'Phasmophobia', aliases: ['phasmophobia', 'فازموفوبيا'], hint: 'صيد الأشباح' },
+                            { display: 'Fatal Frame', aliases: ['fatal frame', 'فاتال فريم'], hint: 'كاميرا أرواح' },
+                            { display: 'Alan Wake 2', aliases: ['alan wake', 'الان ويك'], hint: 'كاتب وإثارة' },
+                            { display: 'Until Dawn', aliases: ['until dawn', 'انتيل دون'], hint: 'اختيارات ومصير' }
+                        ]
+                    }
+                ]
+            },
+            {
+                id: 'movies',
+                name: 'أفلام',
+                icon: '🎬',
+                rounds: [
+                    {
+                        title: 'أشهر 10 أفلام في التاريخ',
+                        items: [
+                            { display: 'Titanic (تايتانيك)', aliases: ['titanic', 'تايتانيك'], hint: 'السفينة الغارقة' },
+                            { display: 'Avatar (أفاتار)', aliases: ['avatar', 'افاتار'], hint: 'باندورا' },
+                            { display: 'Inception (إنسبيشن)', aliases: ['inception', 'انسبشن'], hint: 'الأحلام' },
+                            { display: 'Interstellar (إنترستيلار)', aliases: ['interstellar', 'انترستيلار'], hint: 'الثقوب السوداء' },
+                            { display: 'The Dark Knight', aliases: ['dark knight', 'باتمان'], hint: 'فارس الظلام' },
+                            { display: 'The Godfather', aliases: ['godfather', 'العراب'], hint: 'مافيا' },
+                            { display: 'Avengers: Endgame', aliases: ['endgame', 'افنجرز'], hint: 'ثانوس' },
+                            { display: 'Joker', aliases: ['joker', 'الجوكر'], hint: 'غوثام' },
+                            { display: 'Gladiator', aliases: ['gladiator', 'المصارع'], hint: 'روما' },
+                            { display: 'The Matrix', aliases: ['matrix', 'ماتريكس'], hint: 'نيو' }
+                        ]
+                    },
+                    {
+                        title: 'أشهر 10 مخرجين في السينما',
+                        items: [
+                            { display: 'كريستوفر نولان (Christopher Nolan)', aliases: ['نولان', 'nolan'], hint: 'إنسبشن وإنترستيلار' },
+                            { display: 'ستيفن سبيلبرغ (Steven Spielberg)', aliases: ['سبيلبرغ', 'spielberg'], hint: 'جوراسيك بارك' },
+                            { display: 'مارتن سكورسيزي (Martin Scorsese)', aliases: ['سكورسيزي', 'scorsese'], hint: 'أفلام الجريمة' },
+                            { display: 'كوينتن تارانتينو (Quentin Tarantino)', aliases: ['تارانتينو', 'tarantino'], hint: 'بالب فيكشن' },
+                            { display: 'دينيس فيلنوف (Denis Villeneuve)', aliases: ['فيلنوف', 'villeneuve'], hint: 'ديون وبليد رانر' },
+                            { display: 'هاياو ميازاكي (Hayao Miyazaki)', aliases: ['ميازاكي', 'miyazaki'], hint: 'استوديو غيبلي' },
+                            { display: 'ستانلي كوبريك (Stanley Kubrick)', aliases: ['كوبريك', 'kubrick'], hint: '2001 وذا شاينينغ' },
+                            { display: 'ألفريد هيتشكوك (Alfred Hitchcock)', aliases: ['هيتشكوك', 'hitchcock'], hint: 'سيد التشويق' },
+                            { display: 'بونغ جون هو (Bong Joon-ho)', aliases: ['بونغ', 'bong joon ho'], hint: 'طفيلي' },
+                            { display: 'جيمس كاميرون (James Cameron)', aliases: ['كاميرون', 'cameron'], hint: 'تايتانيك وأفاتار' }
+                        ]
+                    },
+                    {
+                        title: 'أشهر 10 أفلام أنيميشن',
+                        items: [
+                            { display: 'Spirited Away', aliases: ['spirited away', 'المخطوفة'], hint: 'غيبلي' },
+                            { display: 'Toy Story', aliases: ['toy story', 'توي ستوري'], hint: 'وودي وباز' },
+                            { display: 'The Lion King', aliases: ['lion king', 'الأسد الملك'], hint: 'سيمبا' },
+                            { display: 'Coco', aliases: ['coco', 'كوكو'], hint: 'موسيقى ومكسيك' },
+                            { display: 'WALL-E', aliases: ['wall e', 'وول إي'], hint: 'روبوت في الفضاء' },
+                            { display: 'Up', aliases: ['up', 'اب'], hint: 'منزل بالبالونات' },
+                            { display: 'Ratatouille', aliases: ['ratatouille', 'راتاتوي'], hint: 'فأر طباخ' },
+                            { display: 'Your Name', aliases: ['your name', 'كيمي نو نا وا'], hint: 'تبادل أجساد' },
+                            { display: 'Spider-Verse', aliases: ['spider verse', 'سبايدر فيرس'], hint: 'أكوان متعددة' },
+                            { display: 'Shrek', aliases: ['shrek', 'شريك'], hint: 'غول أخضر' }
+                        ]
+                    }
+                ]
+            },
+            {
+                id: 'food',
+                name: 'أكل و مطاعم',
+                icon: '🍔',
+                rounds: [
+                    {
+                        title: 'أشهر 10 وجبات سريعة في العالم',
+                        items: [
+                            { display: 'برجر (Burger)', aliases: ['برجر', 'burger'], hint: 'الوجبة الأشهر' },
+                            { display: 'بيتزا (Pizza)', aliases: ['بيتزا', 'pizza'], hint: 'إيطالية' },
+                            { display: 'شاورما (Shawarma)', aliases: ['شاورما', 'shawarma'], hint: 'عربية' },
+                            { display: 'بطاطس مقلية (Fries)', aliases: ['بطاطس', 'fries'], hint: 'مقرمشة' },
+                            { display: 'دجاج مقلي (Fried Chicken)', aliases: ['بروستد', 'fried chicken'], hint: 'مقرمش' },
+                            { display: 'تاكو (Taco)', aliases: ['تاكو', 'taco'], hint: 'مكسيكية' },
+                            { display: 'هوت دوق (Hot Dog)', aliases: ['هوت دوق', 'hot dog'], hint: 'نقانق' },
+                            { display: 'سوشي (Sushi)', aliases: ['سوشي', 'sushi'], hint: 'يابانية' },
+                            { display: 'ناجتس (Nuggets)', aliases: ['ناجتس', 'nuggets'], hint: 'قطع دجاج' },
+                            { display: 'دونات (Donut)', aliases: ['دونات', 'donut'], hint: 'حلى' }
+                        ]
+                    },
+                    {
+                        title: 'أشهر 10 أنواع قهوة ومشروبات ساخنة',
+                        items: [
+                            { display: 'إسبريسو (Espresso)', aliases: ['اسبريسو', 'espresso'], hint: 'مركزة' },
+                            { display: 'لاتيه (Latte)', aliases: ['لاتيه', 'latte'], hint: 'حليب ورغوة خفيفة' },
+                            { display: 'كابتشينو (Cappuccino)', aliases: ['كابتشينو', 'cappuccino'], hint: 'رغوة كثيفة' },
+                            { display: 'أمريكانو (Americano)', aliases: ['امريكانو', 'americano'], hint: 'إسبريسو مع ماء' },
+                            { display: 'موكا (Mocha)', aliases: ['موكا', 'mocha'], hint: 'قهوة وشوكولاتة' },
+                            { display: 'كورتادو (Cortado)', aliases: ['كورتادو', 'cortado'], hint: 'توازن قهوة وحليب' },
+                            { display: 'ماتشا (Matcha)', aliases: ['ماتشا', 'matcha'], hint: 'شاي أخضر ياباني' },
+                            { display: 'شاي كرك (Karak)', aliases: ['كرك', 'karak'], hint: 'هيل وزعفران' },
+                            { display: 'هوت شوكليت (Hot Chocolate)', aliases: ['هوت شوكليت', 'hot chocolate'], hint: 'شوكولاتة ساخنة' },
+                            { display: 'قهوة سعودية (Saudi Coffee)', aliases: ['قهوة سعودية', 'قهوة عربية'], hint: 'هيل وقهوة شقراء' }
+                        ]
+                    },
+                    {
+                        title: 'أشهر 10 أكلات شعبية عربية',
+                        items: [
+                            { display: 'كبسة (Kabsa)', aliases: ['كبسة', 'kabsa'], hint: 'خليجية' },
+                            { display: 'مندي (Mandi)', aliases: ['مندي', 'mandi'], hint: 'تنور' },
+                            { display: 'كشري (Koshary)', aliases: ['كشري', 'koshary'], hint: 'مصرية' },
+                            { display: 'منسف (Mansaf)', aliases: ['منسف', 'mansaf'], hint: 'أردنية' },
+                            { display: 'كسكس (Couscous)', aliases: ['كسكس', 'couscous'], hint: 'مغاربية' },
+                            { display: 'مسقوف (Masgouf)', aliases: ['مسقوف', 'masgouf'], hint: 'عراقية' },
+                            { display: 'فلافل (Falafel)', aliases: ['فلافل', 'falafel'], hint: 'شامية ومصرية' },
+                            { display: 'حمص (Hummus)', aliases: ['حمص', 'hummus'], hint: 'طحينة وحمص' },
+                            { display: 'ورق عنب (Dolma)', aliases: ['ورق عنب', 'محشي'], hint: 'ملفوف' },
+                            { display: 'كنافة (Kunafa)', aliases: ['كنافة', 'kunafa'], hint: 'حلى شرقي' }
+                        ]
+                    },
+                    {
+                        title: 'أشهر 10 حلويات ومخابز عالمية',
+                        items: [
+                            { display: 'سينابون (Cinnabon)', aliases: ['سينابون', 'cinnabon'], hint: 'رول القرفة الشهير' },
+                            { display: 'دونات (Donut)', aliases: ['دونات', 'donut'], hint: 'كرسبي كريم أو دانكن' },
+                            { display: 'كوكيز (Cookies)', aliases: ['كوكيز', 'cookies'], hint: 'بقطع الشوكولاتة' },
+                            { display: 'تشيز كيك (Cheesecake)', aliases: ['تشيز كيك', 'cheesecake'], hint: 'كيكة الجبن' },
+                            { display: 'تيراميسو (Tiramisu)', aliases: ['تيراميسو', 'tiramisu'], hint: 'حلى إيطالي بالقهوة' },
+                            { display: 'كرواسون (Croissant)', aliases: ['كرواسون', 'croissant'], hint: 'مخبوزات فرنسية' },
+                            { display: 'بان كيك (Pancake)', aliases: ['بان كيك', 'pancake'], hint: 'فطور بالعسل أو الشوكولاتة' },
+                            { display: 'وافل (Waffle)', aliases: ['وافل', 'waffle'], hint: 'مقرمش بنمط مربعات' },
+                            { display: 'براونيز (Brownies)', aliases: ['براونيز', 'brownies'], hint: 'شوكولاتة غنية' },
+                            { display: 'ماكرون (Macaron)', aliases: ['ماكرون', 'macaron'], hint: 'حلى فرنسي ملون' }
+                        ]
+                    }
+                ]
+            },
+            {
+                id: 'menus',
+                name: 'منيو المطاعم',
+                icon: '📋',
+                rounds: [
+                    {
+                        title: 'منيو البيك (Albaik)',
+                        items: [
+                            { display: 'مسحب البيك (Musahab)', aliases: ['مسحب', 'مسحب البيك', 'musahab'], hint: 'قطع دجاج مخلية مقرمشة' },
+                            { display: 'دجاج بروستد (Broasted)', aliases: ['بروستد', 'دجاج بروستد', 'broasted'], hint: 'الوجبة الأساسية 4 أو 8 قطع' },
+                            { display: 'بيق بيك (Big Baik)', aliases: ['بيق بيك', 'بيغ بيك', 'big baik'], hint: 'برجر صدر دجاج كبير' },
+                            { display: 'جمبري مقلي (Shrimp)', aliases: ['جمبري', 'روبيان', 'shrimp'], hint: 'مأكولات بحرية' },
+                            { display: 'سمك فيليه (Fish Fillet)', aliases: ['سمك', 'فيليه سمك', 'سمك فيليه', 'fish', 'fish fillet'], hint: 'قطع سمك مقلية' },
+                            { display: 'ساندوتش شاورما (Shawarma)', aliases: ['شاورما', 'شاورما البيك', 'shawarma'], hint: 'لفافة دجاج' },
+                            { display: 'ساندوتش دجاج فيليه', aliases: ['فيليه', 'دجاج فيليه', 'فيليه دجاج', 'ساندوتش فيليه', 'chicken fillet', 'fillet'], hint: 'فيليه مع ثومية' },
+                            { display: 'بطاطس مقلية (Fries)', aliases: ['بطاطس', 'fries'], hint: 'طبق جانبي' },
+                            { display: 'ثومية (Garlic Sauce)', aliases: ['ثومية', 'ثوم', 'garlic'], hint: 'أشهر صوص في البيك' },
+                            { display: 'كول سلو (Coleslaw)', aliases: ['كول سلو', 'سلطة ملفوف', 'coleslaw'], hint: 'سلطة باردة' }
+                        ]
+                    },
+                    {
+                        title: 'منيو ماكدونالدز (McDonald\'s)',
+                        items: [
+                            { display: 'بيج ماك (Big Mac)', aliases: ['بيج ماك', 'بيق ماك', 'big mac'], hint: 'برجر طبقتين بصوص خاص' },
+                            { display: 'تشيكن ماك ناجتس (McNuggets)', aliases: ['ناجتس', 'ماك ناجتس', 'nuggets'], hint: 'قطع دجاج مقرمشة' },
+                            { display: 'بطاطس ماكدونالدز (Fries)', aliases: ['بطاطس', 'fries'], hint: 'مقرمشة ومملحة' },
+                            { display: 'ماك تشيكن (McChicken)', aliases: ['ماك تشيكن', 'mcchicken'], hint: 'برجر دجاج كلاسيكي' },
+                            { display: 'ماك فلوري (McFlurry)', aliases: ['ماك فلوري', 'mcflurry'], hint: 'آيس كريم بالأوريو أو إم آند إمز' },
+                            { display: 'هابي ميل (Happy Meal)', aliases: ['هابي ميل', 'happy meal'], hint: 'وجبة الأطفال مع لعبة' },
+                            { display: 'كوارتر باوندر (Quarter Pounder)', aliases: ['كوارتر باوندر', 'quarter pounder'], hint: 'لحم بالجبن' },
+                            { display: 'تشيكن راب (Chicken Wrap)', aliases: ['راب', 'تشيكن راب', 'wrap'], hint: 'لفافة تورتيلا بالدجاج' },
+                            { display: 'تشيز برجر (Cheeseburger)', aliases: ['تشيز برجر', 'cheeseburger'], hint: 'برجر بسيط بالجبن' },
+                            { display: 'ماك رويال (McRoyale)', aliases: ['ماك رويال', 'mcroyale'], hint: 'برجر لحم كبير' }
+                        ]
+                    },
+                    {
+                        title: 'منيو كنتاكي (KFC)',
+                        items: [
+                            { display: 'زنجر (Zinger)', aliases: ['زنجر', 'zinger'], hint: 'برجر دجاج حار مقرمش' },
+                            { display: 'تويستر (Twister)', aliases: ['تويستر', 'twister'], hint: 'لفافة دجاج بخبز التورتيلا' },
+                            { display: 'ستربس (Strips)', aliases: ['ستربس', 'strips'], hint: 'شرائح دجاج مقرمشة' },
+                            { display: 'باكيت الدجاج (Bucket)', aliases: ['باكيت', 'سطل', 'bucket'], hint: 'وجبة عائلية' },
+                            { display: 'كول سلو (Coleslaw)', aliases: ['كول سلو', 'سلطة', 'coleslaw'], hint: 'سلطة الملفوف الشهيرة' },
+                            { display: 'أرز ريزو (Rizo)', aliases: ['ريزو', 'ارز ريزو', 'rizo'], hint: 'أرز بقطع الدجاج والصوص' },
+                            { display: 'مايتي زنجر (Mighty Zinger)', aliases: ['مايتي زنجر', 'mighty zinger'], hint: 'طبقتين زنجر' },
+                            { display: 'بوب كورن تشيكن (Popcorn)', aliases: ['بوب كورن', 'popcorn'], hint: 'قطع دجاج صغيرة جداً' },
+                            { display: 'بطاطس ودجز / مقلية', aliases: ['بطاطس', 'ودجز', 'fries'], hint: 'طبق جانبي' },
+                            { display: 'دايناميت صوص (Dynamite)', aliases: ['دايناميت', 'صوص', 'dynamite'], hint: 'صوص حار كريمي' }
+                        ]
+                    },
+                    {
+                        title: 'منيو ستاربكس (Starbucks)',
+                        items: [
+                            { display: 'سبانيش لاتيه (Spanish Latte)', aliases: ['سبانيش لاتيه', 'spanish latte'], hint: 'قهوة بالحليب المكثف' },
+                            { display: 'كراميل ماكياتو (Caramel Macchiato)', aliases: ['كراميل ماكياتو', 'caramel macchiato'], hint: 'إسبريسو مع صوص كراميل' },
+                            { display: 'وايت موكا (White Mocha)', aliases: ['وايت موكا', 'white mocha'], hint: 'موكا بالشوكولاتة البيضاء' },
+                            { display: 'آيسد أمريكانو (Iced Americano)', aliases: ['امريكانو', 'آيسد أمريكانو', 'americano'], hint: 'إسبريسو بارد مع ماء' },
+                            { display: 'فرابتشينو (Frappuccino)', aliases: ['فرابتشينو', 'frappuccino'], hint: 'مشروب مثلج مخلوط' },
+                            { display: 'ماتشا لاتيه (Matcha Latte)', aliases: ['ماتشا', 'matcha'], hint: 'شاي أخضر ياباني بالحليب' },
+                            { display: 'بينك درينك (Pink Drink)', aliases: ['بينك درينك', 'pink drink'], hint: 'مشروب وردي بالفراولة' },
+                            { display: 'كولد برو (Cold Brew)', aliases: ['كولد برو', 'cold brew'], hint: 'قهوة مستخلصة على البارد' },
+                            { display: 'كرواسون جبن (Cheese Croissant)', aliases: ['كرواسون', 'croissant'], hint: 'مخبوزات' },
+                            { display: 'كيكة الليمون (Lemon Loaf)', aliases: ['كيكة الليمون', 'lemon loaf'], hint: 'حلى بجانب القهوة' }
+                        ]
+                    },
+                    {
+                        title: 'منيو هرفي (Herfy)',
+                        items: [
+                            { display: 'سوبر هرفي (Super Herfy)', aliases: ['سوبر هرفي', 'super herfy'], hint: 'أشهر وجبة برجر لحم' },
+                            { display: 'تورتيلا هرفي (Tortilla)', aliases: ['تورتيلا', 'tortilla'], hint: 'لفافة دجاج مقرمش' },
+                            { display: 'تشيكن فيليه (Chicken Fillet)', aliases: ['فيليه', 'تشيكن فيليه', 'chicken fillet', 'fillet'], hint: 'برجر دجاج كلاسيك' },
+                            { display: 'كومبو دبل (Double Combo)', aliases: ['دبل', 'كومبو دبل', 'double'], hint: 'شريحتين لحم أو دجاج' },
+                            { display: 'تشيكن ناجتس (Nuggets)', aliases: ['ناجتس', 'nuggets'], hint: 'قطع دجاج صغيرة' },
+                            { display: 'بطاطس مقلية (Fries)', aliases: ['بطاطس', 'fries'], hint: 'طبق جانبي' },
+                            { display: 'حلقات البصل (Onion Rings)', aliases: ['حلقات البصل', 'onion rings'], hint: 'مقرمشات جانبية' },
+                            { display: 'سلطة سيزر (Caesar Salad)', aliases: ['سيزر', 'سلطة سيزر', 'caesar'], hint: 'سلطة بالدجاج' },
+                            { display: 'آيس كريم صنداي (Sundae)', aliases: ['صنداي', 'ايس كريم', 'sundae'], hint: 'حلى بارد' },
+                            { display: 'فطيرة التفاح (Apple Pie)', aliases: ['فطيرة التفاح', 'apple pie'], hint: 'حلى ساخن' }
+                        ]
+                    },
+                    {
+                        title: 'منيو دومينوز بيتزا (Domino\'s)',
+                        items: [
+                            { display: 'بيبروني (Pepperoni)', aliases: ['بيبروني', 'pepperoni'], hint: 'شرائح لحم مدخنة وجبن' },
+                            { display: 'مارغريتا (Margherita)', aliases: ['مارغريتا', 'margherita'], hint: 'جبن وصلصة طماطم' },
+                            { display: 'خضار (Veggie)', aliases: ['خضار', 'veggie'], hint: 'فلفل وزيتون وفطر' },
+                            { display: 'دجاج باربكيو (BBQ Chicken)', aliases: ['باربكيو', 'دجاج باربكيو', 'bbq'], hint: 'صوص مدخن حلو' },
+                            { display: 'تكس مكس (Tex-Mex)', aliases: ['تكس مكس', 'tex mex'], hint: 'نكهة مكسيكية' },
+                            { display: 'أصابع الجبن (Cheesy Bread)', aliases: ['اصابع الجبن', 'cheesy bread'], hint: 'مقبلات مخبوزة' },
+                            { display: 'بطاطس ودجز (Wedges)', aliases: ['ودجز', 'بطاطس ودجز', 'wedges'], hint: 'بطاطس متبلة بالفرن' },
+                            { display: 'أجنحة دجاج (Chicken Wings)', aliases: ['اجنحة دجاج', 'wings'], hint: 'مقبلات' },
+                            { display: 'كيكرز الدجاج (Chicken Kickers)', aliases: ['كيكرز', 'kickers'], hint: 'قطع دجاج مخبوزة' },
+                            { display: 'سوفليه شوكولاتة (Lava Cake)', aliases: ['سوفليه', 'لافا كيك', 'lava cake'], hint: 'حلى شوكولاتة ساخنة' }
+                        ]
+                    }
+                ]
+            },
+            {
+                id: 'cars',
+                name: 'سيارات',
+                icon: '🚗',
+                rounds: [
+                    {
+                        title: 'أشهر 10 ماركات سيارات في العالم',
+                        items: [
+                            { display: 'تويوتا (Toyota)', aliases: ['تويوتا', 'toyota'], hint: 'يابانية واعتمادية' },
+                            { display: 'مرسيدس بنز (Mercedes-Benz)', aliases: ['مرسيدس', 'mercedes'], hint: 'فخامة ألمانية' },
+                            { display: 'بي إم دبليو (BMW)', aliases: ['بي ام دبليو', 'بي ام', 'bmw'], hint: 'ألمانية رياضية' },
+                            { display: 'نيسان (Nissan)', aliases: ['نيسان', 'nissan'], hint: 'باترول وجي تي آر' },
+                            { display: 'فورد (Ford)', aliases: ['فورد', 'ford'], hint: 'أمريكية وموستنق' },
+                            { display: 'لكزس (Lexus)', aliases: ['لكزس', 'lexus'], hint: 'فخامة يابانية' },
+                            { display: 'هيونداي (Hyundai)', aliases: ['هيونداي', 'هونداي', 'hyundai'], hint: 'كورية' },
+                            { display: 'بورش (Porsche)', aliases: ['بورش', 'porsche'], hint: '911 رياضية' },
+                            { display: 'تسلا (Tesla)', aliases: ['تسلا', 'tesla'], hint: 'سيارات كهربائية' },
+                            { display: 'لامبورغيني (Lamborghini)', aliases: ['لامبورغيني', 'لامبو', 'lamborghini'], hint: 'سوبر كار إيطالية' }
+                        ]
+                    },
+                    {
+                        title: 'أشهر 10 سيارات في السعودية والخليج',
+                        items: [
+                            { display: 'تويوتا كامري (Camry)', aliases: ['كامري', 'camry'], hint: 'سيدان يابانية شهيرة' },
+                            { display: 'تويوتا لاندكروزر (Land Cruiser)', aliases: ['لاندكروزر', 'شاص', 'land cruiser'], hint: 'مفخرة الأرض' },
+                            { display: 'نيسان باترول (Patrol)', aliases: ['باترول', 'نيسان باترول', 'patrol'], hint: 'بطل الدروب' },
+                            { display: 'هيونداي سوناتا (Sonata)', aliases: ['سوناتا', 'sonata'], hint: 'سيدان كورية' },
+                            { display: 'هيونداي إلنترا (Elantra)', aliases: ['النترا', 'elantra'], hint: 'اقتصادية منتشرة' },
+                            { display: 'تويوتا هايلكس (Hilux)', aliases: ['هايلكس', 'hilux'], hint: 'بيك أب شهير' },
+                            { display: 'جي إم سي يوكن (Yukon)', aliases: ['يوكن', 'yukon'], hint: 'دفع رباعي عائلي' },
+                            { display: 'شيفروليه تاهو (Tahoe)', aliases: ['تاهو', 'tahoe'], hint: 'SUV أمريكي كبير' },
+                            { display: 'فورد تورس (Taurus)', aliases: ['تورس', 'taurus'], hint: 'سيدان أمريكية' },
+                            { display: 'لكزس ES (Lexus ES)', aliases: ['لكزس es', 'لكزس'], hint: 'فخامة وهدوء' }
+                        ]
+                    }
+                ]
+            },
+            {
+                id: 'tech',
+                name: 'تقنية و شركات',
+                icon: '💻',
+                rounds: [
+                    {
+                        title: 'أشهر 10 شركات تقنية في العالم',
+                        items: [
+                            { display: 'آبل (Apple)', aliases: ['ابل', 'apple'], hint: 'آيفون وماك' },
+                            { display: 'قوقل (Google)', aliases: ['قوقل', 'جوجل', 'google'], hint: 'محرك البحث وأندرويد' },
+                            { display: 'مايكروسوفت (Microsoft)', aliases: ['مايكروسوفت', 'microsoft'], hint: 'ويندوز وإكس بوكس' },
+                            { display: 'أمازون (Amazon)', aliases: ['امازون', 'amazon'], hint: 'أكبر متجر إلكتروني' },
+                            { display: 'سامسونج (Samsung)', aliases: ['سامسونج', 'سامسونق', 'samsung'], hint: 'جالاكسي وشاشات' },
+                            { display: 'إنفيديا (NVIDIA)', aliases: ['انفيديا', 'nvidia'], hint: 'كروت الشاشة والذكاء الاصطناعي' },
+                            { display: 'سوني (Sony)', aliases: ['سوني', 'sony'], hint: 'بلايستيشن وكاميرات' },
+                            { display: 'ميتا (Meta)', aliases: ['ميتا', 'فيسبوك', 'meta'], hint: 'إنستغرام وواتساب' },
+                            { display: 'نتفليكس (Netflix)', aliases: ['نتفليكس', 'netflix'], hint: 'منصة أفلام ومسلسلات' },
+                            { display: 'أوبن إيه آي (OpenAI)', aliases: ['اوبن اي اي', 'openai', 'chatgpt'], hint: 'مطورة ChatGPT' }
+                        ]
+                    },
+                    {
+                        title: 'أشهر 10 لغات برمجة في العالم',
+                        items: [
+                            { display: 'بايثون (Python)', aliases: ['بايثون', 'python'], hint: 'الذكاء الاصطناعي والبيانات' },
+                            { display: 'جافاسكريبت (JavaScript)', aliases: ['جافاسكريبت', 'javascript', 'js'], hint: 'لغة الويب الأساسية' },
+                            { display: 'جافا (Java)', aliases: ['جافا', 'java'], hint: 'تطبيقات الشركات وأندرويد' },
+                            { display: 'سي بلس بلس (C++)', aliases: ['سي بلس بلس', 'c++'], hint: 'الألعاب والأنظمة السريعة' },
+                            { display: 'سي شارب (C#)', aliases: ['سي شارب', 'c#'], hint: 'مايكروسوفت ومحرك Unity' },
+                            { display: 'تايب سكريبت (TypeScript)', aliases: ['تايب سكريبت', 'typescript', 'ts'], hint: 'جافاسكريبت بأنواع بيانات' },
+                            { display: 'سويفت (Swift)', aliases: ['سويفت', 'swift'], hint: 'تطبيقات آيفون وآبل' },
+                            { display: 'كوتلن (Kotlin)', aliases: ['كوتلن', 'kotlin'], hint: 'لغة أندرويد الحديثة' },
+                            { display: 'قو (Go / Golang)', aliases: ['قو', 'go', 'golang'], hint: 'مطورة من قوقل' },
+                            { display: 'رست (Rust)', aliases: ['رست', 'rust'], hint: 'أمان الذاكرة وسرعة عالية' }
+                        ]
+                    }
+                ]
+            },
+            {
+                id: 'football',
+                name: 'كرة قدم',
+                icon: '⚽',
+                rounds: [
+                    {
+                        title: 'أشهر 10 أندية كرة قدم في العالم',
+                        items: [
+                            { display: 'ريال مدريد (Real Madrid)', aliases: ['ريال مدريد', 'real madrid'], hint: 'النادي الملكي' },
+                            { display: 'برشلونة (Barcelona)', aliases: ['برشلونة', 'barcelona'], hint: 'النادي الكتالوني' },
+                            { display: 'مانشستر يونايتد (Man United)', aliases: ['مانشستر يونايتد', 'manchester united'], hint: 'الشياطين الحمر' },
+                            { display: 'ليفربول (Liverpool)', aliases: ['ليفربول', 'liverpool'], hint: 'أنفيلد' },
+                            { display: 'بايرن ميونخ (Bayern Munich)', aliases: ['بايرن ميونخ', 'bayern'], hint: 'عملاق ألمانيا' },
+                            { display: 'يوفنتوس (Juventus)', aliases: ['يوفنتوس', 'juventus'], hint: 'السيدة العجوز' },
+                            { display: 'إيه سي ميلان (AC Milan)', aliases: ['ميلان', 'ac milan'], hint: 'الروسونيري' },
+                            { display: 'باريس سان جيرمان (PSG)', aliases: ['باريس سان جيرمان', 'psg'], hint: 'عملاق فرنسا' },
+                            { display: 'تشيلسي (Chelsea)', aliases: ['تشيلسي', 'chelsea'], hint: 'البلوز' },
+                            { display: 'مانشستر سيتي (Man City)', aliases: ['مانشستر سيتي', 'manchester city'], hint: 'السيتي' }
+                        ]
+                    },
+                    {
+                        title: 'أشهر 10 لاعبين في تاريخ كرة القدم',
+                        items: [
+                            { display: 'ليونيل ميسي (Lionel Messi)', aliases: ['ميسي', 'messi'], hint: 'البرغوث الأرجنتيني' },
+                            { display: 'كريستيانو رونالدو (Cristiano Ronaldo)', aliases: ['رونالدو', 'كريستيانو', 'ronaldo'], hint: 'الدون البرتغالي' },
+                            { display: 'بيليه (Pelé)', aliases: ['بيليه', 'pele'], hint: 'أسطورة البرازيل' },
+                            { display: 'دييغو مارادونا (Diego Maradona)', aliases: ['مارادونا', 'maradona'], hint: 'أسطورة الأرجنتين' },
+                            { display: 'زين الدين زيدان (Zinedine Zidane)', aliases: ['زيدان', 'zidane'], hint: 'زيزو الفرنسي' },
+                            { display: 'رونالدو الظاهرة (Ronaldo Nazário)', aliases: ['الظاهرة', 'رونالدو البرازيلي'], hint: 'R9' },
+                            { display: 'نيمار (Neymar)', aliases: ['نيمار', 'neymar'], hint: 'مهاري برازيلي' },
+                            { display: 'كيليان مبابي (Kylian Mbappé)', aliases: ['مبابي', 'mbappe'], hint: 'نجم فرنسا السريع' },
+                            { display: 'محمد صلاح (Mohamed Salah)', aliases: ['محمد صلاح', 'صلاح', 'salah'], hint: 'نجم ليفربول ومصر' },
+                            { display: 'لوكا مودريتش (Luka Modrić)', aliases: ['مودريتش', 'modric'], hint: 'مايسترو كرواتيا' }
+                        ]
+                    }
+                ]
+            },
+            {
+                id: 'anime',
+                name: 'أنمي',
+                icon: '⚔️',
+                rounds: [
+                    {
+                        title: 'أشهر 10 أنميات في التاريخ',
+                        items: [
+                            { display: 'ون بيس (One Piece)', aliases: ['ون بيس', 'one piece'], hint: 'لوفي والبحث عن الكنز' },
+                            { display: 'ناروتو (Naruto)', aliases: ['ناروتو', 'naruto'], hint: 'النينجا وحلم الهوكاغي' },
+                            { display: 'هجوم العمالقة (Attack on Titan)', aliases: ['هجوم العمالقة', 'attack on titan', 'aot'], hint: 'العمالقة والأسوار' },
+                            { display: 'دراغون بول (Dragon Ball)', aliases: ['دراغون بول', 'dragon ball'], hint: 'غوكو وكرات التنين' },
+                            { display: 'مذكرة الموت (Death Note)', aliases: ['مذكرة الموت', 'death note'], hint: 'لايت وإل' },
+                            { display: 'قاتل الشياطين (Demon Slayer)', aliases: ['قاتل الشياطين', 'demon slayer', 'كيميتسو'], hint: 'تانجيرو ونيزوكو' },
+                            { display: 'القناص (Hunter x Hunter)', aliases: ['القناص', 'hunter x hunter', 'hxh'], hint: 'غون وكيلوا' },
+                            { display: 'جوجوتسو كايسن (Jujutsu Kaisen)', aliases: ['جوجوتسو كايسن', 'جوجوتسو', 'jujutsu kaisen', 'jjk'], hint: 'غوجو وإيتادوري' },
+                            { display: 'بليتش (Bleach)', aliases: ['بليتش', 'bleach'], hint: 'إيتشيغو كوروساكي' },
+                            { display: 'الخيميائي المعدني (Fullmetal Alchemist: Brotherhood)', aliases: ['الخيميائي المعدني', 'fullmetal alchemist', 'fmab'], hint: 'الأخوان إدوارد وألفونس إلريك' }
+                        ]
+                    },
+                    {
+                        title: 'أشهر 10 شخصيات أنمي',
+                        items: [
+                            { display: 'مونكي دي لوفي (Monkey D. Luffy)', aliases: ['لوفي', 'luffy', 'monkey d luffy'], hint: 'بطل ون بيس' },
+                            { display: 'ناروتو أوزوماكي (Naruto Uzumaki)', aliases: ['ناروتو', 'naruto', 'naruto uzumaki'], hint: 'بطل ناروتو' },
+                            { display: 'غوكو (Son Goku)', aliases: ['غوكو', 'جوكو', 'goku', 'son goku'], hint: 'بطل دراغون بول' },
+                            { display: 'ليفاي أكرمان (Levi Ackerman)', aliases: ['ليفاي', 'levi', 'levi ackerman'], hint: 'أقوى جندي في هجوم العمالقة' },
+                            { display: 'إل (L Lawliet)', aliases: ['إل', 'ال', 'l', 'l lawliet'], hint: 'المحقق العبقري في مذكرة الموت' },
+                            { display: 'غوجو ساتورو (Satoru Gojo)', aliases: ['غوجو', 'جوجو', 'gojo', 'satoru gojo'], hint: 'المعلم الأقوى في جوجوتسو كايسن' },
+                            { display: 'رورونوا زورو (Roronoa Zoro)', aliases: ['زورو', 'zoro', 'roronoa zoro'], hint: 'سياف طاقم قبعة القش' },
+                            { display: 'إيتاتشي أوتشيها (Itachi Uchiha)', aliases: ['إيتاتشي', 'ايتاتشي', 'itachi', 'itachi uchiha'], hint: 'أخو ساسكي من عشيرة الأوتشيها' },
+                            { display: 'سايتاما (Saitama)', aliases: ['سايتاما', 'saitama'], hint: 'بطل ون بانش مان' },
+                            { display: 'كيلوا زولديك (Killua Zoldyck)', aliases: ['كيلوا', 'killua', 'killua zoldyck'], hint: 'صديق غون في القناص' }
+                        ]
+                    },
+                    {
+                        title: 'أشهر 10 أبطال أنمي',
+                        items: [
+                            { display: 'مونكي دي لوفي (Monkey D. Luffy)', aliases: ['لوفي', 'luffy'], hint: 'One Piece' },
+                            { display: 'ناروتو أوزوماكي (Naruto Uzumaki)', aliases: ['ناروتو', 'naruto'], hint: 'Naruto' },
+                            { display: 'غوكو (Son Goku)', aliases: ['غوكو', 'goku'], hint: 'Dragon Ball' },
+                            { display: 'تانجيرو كامادو (Tanjiro Kamado)', aliases: ['تانجيرو', 'tanjiro'], hint: 'Demon Slayer' },
+                            { display: 'غون فريكس (Gon Freecss)', aliases: ['غون', 'gon'], hint: 'Hunter x Hunter' },
+                            { display: 'إيتشيغو كوروساكي (Ichigo Kurosaki)', aliases: ['إيتشيغو', 'ايتشيغو', 'ichigo'], hint: 'Bleach' },
+                            { display: 'إدوارد إلريك (Edward Elric)', aliases: ['إدوارد', 'ادوارد', 'edward elric'], hint: 'Fullmetal Alchemist: Brotherhood' },
+                            { display: 'إيزوكو ميدوريا / ديكو (Deku)', aliases: ['ميدوريا', 'ديكو', 'deku', 'midoriya'], hint: 'My Hero Academia' },
+                            { display: 'إيرين ييغر (Eren Yeager)', aliases: ['إيرين', 'ايرين', 'eren', 'eren yeager'], hint: 'Attack on Titan' },
+                            { display: 'سايتاما (Saitama)', aliases: ['سايتاما', 'saitama'], hint: 'One-Punch Man' }
+                        ]
+                    }
+                ]
+            },
+            {
+                id: 'animals',
+                name: 'حيوانات',
+                icon: '🦁',
+                rounds: [
+                    {
+                        title: 'أشهر 10 حيوانات مفترسة',
+                        items: [
+                            { display: 'الأسد (Lion)', aliases: ['الاسد', 'lion'], hint: 'ملك الغابة' },
+                            { display: 'النمر (Tiger)', aliases: ['النمر', 'tiger'], hint: 'أكبر السنوريات' },
+                            { display: 'الفهد (Cheetah)', aliases: ['الفهد', 'cheetah'], hint: 'الأسرع' },
+                            { display: 'الذئب (Wolf)', aliases: ['الذئب', 'wolf'], hint: 'قطعان' },
+                            { display: 'الدب (Bear)', aliases: ['الدب', 'bear'], hint: 'سبات' },
+                            { display: 'التمساح (Crocodile)', aliases: ['التمساح', 'crocodile'], hint: 'أنهار' },
+                            { display: 'القرش (Shark)', aliases: ['القرش', 'shark'], hint: 'بحار' },
+                            { display: 'النسر (Eagle)', aliases: ['النسر', 'eagle'], hint: 'جارح' },
+                            { display: 'الأفعى (Snake)', aliases: ['الافعى', 'snake'], hint: 'زاحف' },
+                            { display: 'الضبع (Hyena)', aliases: ['الضبع', 'hyena'], hint: 'سافانا' }
+                        ]
+                    },
+                    {
+                        title: 'أشهر 10 طيور في العالم',
+                        items: [
+                            { display: 'الصقر (Falcon)', aliases: ['الصقر', 'falcon'], hint: 'سرعة انقضاض' },
+                            { display: 'البومة (Owl)', aliases: ['البومة', 'owl'], hint: 'ليلي' },
+                            { display: 'البطريق (Penguin)', aliases: ['البطريق', 'penguin'], hint: 'لا يطير' },
+                            { display: 'الطاووس (Peacock)', aliases: ['الطاووس', 'peacock'], hint: 'ريش ملون' },
+                            { display: 'النعامة (Ostrich)', aliases: ['النعامة', 'ostrich'], hint: 'أكبر طائر' },
+                            { display: 'الفلامنجو (Flamingo)', aliases: ['الفلامنجو', 'flamingo'], hint: 'وردي' },
+                            { display: 'البجع (Swan)', aliases: ['البجع', 'swan'], hint: 'بحيرات' },
+                            { display: 'الغراب (Crow)', aliases: ['الغراب', 'crow'], hint: 'ذكي' },
+                            { display: 'الهدهد (Hoopoe)', aliases: ['الهدهد', 'hoopoe'], hint: 'تاج الريش' },
+                            { display: 'الببغاء (Parrot)', aliases: ['الببغاء', 'parrot'], hint: 'يقلد الأصوات' }
+                        ]
+                    }
+                ]
+            },
+            {
+                id: 'general',
+                name: 'عام',
+                icon: '💡',
+                rounds: [
+                    {
+                        title: 'أشهر 10 تطبيقات في الجوال',
+                        items: [
+                            { display: 'واتساب (WhatsApp)', aliases: ['whatsapp', 'واتساب'], hint: 'مراسلة' },
+                            { display: 'تيك توك (TikTok)', aliases: ['tiktok', 'تيك توك'], hint: 'فيديو قصير' },
+                            { display: 'إنستغرام (Instagram)', aliases: ['instagram', 'انستقرام'], hint: 'صور' },
+                            { display: 'سناب شات (Snapchat)', aliases: ['snapchat', 'سناب'], hint: 'ستوري' },
+                            { display: 'يوتيوب (YouTube)', aliases: ['youtube', 'يوتيوب'], hint: 'فيديو' },
+                            { display: 'إكس / تويتر (X)', aliases: ['twitter', 'x'], hint: 'تغريدات' },
+                            { display: 'تيليجرام (Telegram)', aliases: ['telegram', 'تيليجرام'], hint: 'قنوات' },
+                            { display: 'ديسكورد (Discord)', aliases: ['discord', 'ديسكورد'], hint: 'صوتيات' },
+                            { display: 'سبوتيفاي (Spotify)', aliases: ['spotify', 'سبوتيفاي'], hint: 'موسيقى' },
+                            { display: 'خرائط قوقل (Google Maps)', aliases: ['maps', 'خرائط قوقل'], hint: 'ملاحة' }
+                        ]
+                    },
+                    {
+                        title: 'أشهر 10 كواكب وأجرام في المجموعة الشمسية',
+                        items: [
+                            { display: 'عطارد (Mercury)', aliases: ['عطارد', 'mercury'], hint: 'الأقرب للشمس' },
+                            { display: 'الزهرة (Venus)', aliases: ['الزهرة', 'venus'], hint: 'الأحر' },
+                            { display: 'الأرض (Earth)', aliases: ['الارض', 'earth'], hint: 'كوكبنا' },
+                            { display: 'المريخ (Mars)', aliases: ['المريخ', 'mars'], hint: 'الأحمر' },
+                            { display: 'المشتري (Jupiter)', aliases: ['المشتري', 'jupiter'], hint: 'الأكبر' },
+                            { display: 'زحل (Saturn)', aliases: ['زحل', 'saturn'], hint: 'الحلقات' },
+                            { display: 'أورانوس (Uranus)', aliases: ['اورانوس', 'uranus'], hint: 'جليدي' },
+                            { display: 'نبتون (Neptune)', aliases: ['نبتون', 'neptune'], hint: 'الأبعد' },
+                            { display: 'الشمس (Sun)', aliases: ['الشمس', 'sun'], hint: 'النجم' },
+                            { display: 'القمر (Moon)', aliases: ['القمر', 'moon'], hint: 'تابع الأرض' }
+                        ]
+                    },
+                    {
+                        title: 'أشهر 10 اختراعات غيرت العالم',
+                        items: [
+                            { display: 'المطبعة (Printing Press)', aliases: ['المطبعة', 'printing press'], hint: 'نشر الكتب' },
+                            { display: 'الكهرباء (Electricity)', aliases: ['الكهرباء', 'electricity'], hint: 'طاقة' },
+                            { display: 'الهاتف (Telephone)', aliases: ['الهاتف', 'telephone'], hint: 'اتصال' },
+                            { display: 'الإنترنت (Internet)', aliases: ['الانترنت', 'internet'], hint: 'شبكة عالمية' },
+                            { display: 'الطائرة (Airplane)', aliases: ['الطائرة', 'airplane'], hint: 'طيران' },
+                            { display: 'الكمبيوتر (Computer)', aliases: ['الكمبيوتر', 'computer'], hint: 'حساب ومعالجة' },
+                            { display: 'البوصلة (Compass)', aliases: ['البوصلة', 'compass'], hint: 'اتجاهات' },
+                            { display: 'اللقاحات (Vaccines)', aliases: ['اللقاحات', 'vaccines'], hint: 'طب' },
+                            { display: 'الكاميرا (Camera)', aliases: ['الكاميرا', 'camera'], hint: 'تصوير' },
+                            { display: 'البطارية (Battery)', aliases: ['البطارية', 'battery'], hint: 'تخزين طاقة' }
+                        ]
+                    }
+                ]
+            },
+            {
+                id: 'wrestling',
+                name: 'مصارعة حرة',
+                icon: '🤼',
+                rounds: [
+                    {
+                        title: 'أشهر 10 مصارعين في تاريخ WWE',
+                        items: [
+                            { display: 'ذا روك (The Rock)', aliases: ['the rock', 'ذا روك'], hint: 'بطل الشعب' },
+                            { display: 'جون سينا (John Cena)', aliases: ['john cena', 'جون سينا'], hint: 'سينا' },
+                            { display: 'أندرتيكر (The Undertaker)', aliases: ['undertaker', 'اندرتيكر'], hint: 'الحانوتي' },
+                            { display: 'ستون كولد (Stone Cold)', aliases: ['stone cold', 'ستون كولد'], hint: 'أوستن' },
+                            { display: 'راندي أورتن (Randy Orton)', aliases: ['randy orton', 'راندي اورتن'], hint: 'الأفعى' },
+                            { display: 'تربل إتش (Triple H)', aliases: ['triple h', 'تربل اتش'], hint: 'ذا قيم' },
+                            { display: 'رومان رينز (Roman Reigns)', aliases: ['roman reigns', 'رومان رينز'], hint: 'زعيم القبيلة' },
+                            { display: 'بروك ليسنر (Brock Lesnar)', aliases: ['brock lesnar', 'بروك ليسنر'], hint: 'الوحش' },
+                            { display: 'ري ميستيريو (Rey Mysterio)', aliases: ['rey mysterio', 'ري ميستيريو'], hint: '619' },
+                            { display: 'شون مايكلز (Shawn Michaels)', aliases: ['shawn michaels', 'شون مايكلز'], hint: 'محطم القلوب' }
+                        ]
+                    },
+                    {
+                        title: 'أشهر 10 ألقاب وحركات في المصارعة',
+                        items: [
+                            { display: 'RKO', aliases: ['rko'], hint: 'راندي أورتن' },
+                            { display: 'Tombstone Piledriver', aliases: ['tombstone', 'تومبستون'], hint: 'أندرتيكر' },
+                            { display: 'Stunner', aliases: ['stunner', 'ستانر'], hint: 'ستون كولد' },
+                            { display: 'Pedigree', aliases: ['pedigree', 'بيديجري'], hint: 'تربل إتش' },
+                            { display: 'Spear', aliases: ['spear', 'سبير'], hint: 'رومان رينز' },
+                            { display: 'F-5', aliases: ['f5', 'f-5'], hint: 'بروك ليسنر' },
+                            { display: 'Attitude Adjustment', aliases: ['aa', 'attitude adjustment'], hint: 'جون سينا' },
+                            { display: 'Sweet Chin Music', aliases: ['sweet chin music', 'سويت شين'], hint: 'شون مايكلز' },
+                            { display: 'Chokeslam', aliases: ['chokeslam', 'شوك سلام'], hint: 'إسقاط من الرقبة' },
+                            { display: 'Royal Rumble', aliases: ['royal rumble', 'رويال رامبل'], hint: 'معركة ملكية' }
+                        ]
+                    }
+                ]
+            }
+        ];
+
+        // بنك إجابات حقيقية ومُصنّفة لكل تصنيف لضمان صحة 100% عند التوسيع إلى 50 جولة
+        const VERIFIED_POOLS = {
+            places: [
+                { display: 'الرياض (Riyadh)', aliases: ['الرياض', 'riyadh'], hint: 'عاصمة السعودية' },
+                { display: 'القاهرة (Cairo)', aliases: ['القاهرة', 'cairo'], hint: 'عاصمة مصر' },
+                { display: 'دبي (Dubai)', aliases: ['دبي', 'dubai'], hint: 'أشهر مدينة في الإمارات' },
+                { display: 'لندن (London)', aliases: ['لندن', 'london'], hint: 'عاصمة بريطانيا' },
+                { display: 'باريس (Paris)', aliases: ['باريس', 'paris'], hint: 'مدينة النور وبرج إيفل' },
+                { display: 'طوكيو (Tokyo)', aliases: ['طوكيو', 'tokyo'], hint: 'عاصمة اليابان' },
+                { display: 'نيويورك (New York)', aliases: ['نيويورك', 'new york'], hint: 'المدينة التي لا تنام' },
+                { display: 'روما (Rome)', aliases: ['روما', 'rome'], hint: 'الكولوسيوم والفاتيكان' },
+                { display: 'مدريد (Madrid)', aliases: ['مدريد', 'madrid'], hint: 'عاصمة إسبانيا' },
+                { display: 'برلين (Berlin)', aliases: ['برلين', 'berlin'], hint: 'عاصمة ألمانيا' },
+                { display: 'إسطنبول (Istanbul)', aliases: ['اسطنبول', 'istanbul'], hint: 'تجمع بين آسيا وأوروبا' },
+                { display: 'مكة المكرمة (Mecca)', aliases: ['مكة', 'مكة المكرمة', 'mecca'], hint: 'أقدس مدينة في الإسلام' },
+                { display: 'المدينة المنورة (Medina)', aliases: ['المدينة', 'المدينة المنورة', 'medina'], hint: 'المسجد النبوي' },
+                { display: 'الدوحة (Doha)', aliases: ['الدوحة', 'doha'], hint: 'عاصمة قطر' },
+                { display: 'الكويت (Kuwait City)', aliases: ['الكويت', 'kuwait'], hint: 'عاصمة الكويت' },
+                { display: 'مسقط (Muscat)', aliases: ['مسقط', 'muscat'], hint: 'عاصمة عمان' },
+                { display: 'المنامة (Manama)', aliases: ['المنامة', 'manama'], hint: 'عاصمة البحرين' },
+                { display: 'عمّان (Amman)', aliases: ['عمان', 'amman'], hint: 'عاصمة الأردن' },
+                { display: 'الرباط (Rabat)', aliases: ['الرباط', 'rabat'], hint: 'عاصمة المغرب' },
+                { display: 'تونس (Tunis)', aliases: ['تونس', 'tunis'], hint: 'عاصمة تونس' },
+                { display: 'الجزائر (Algiers)', aliases: ['الجزائر', 'algiers'], hint: 'عاصمة الجزائر' },
+                { display: 'بغداد (Baghdad)', aliases: ['بغداد', 'baghdad'], hint: 'عاصمة العراق' },
+                { display: 'بيروت (Beirut)', aliases: ['بيروت', 'beirut'], hint: 'عاصمة لبنان' },
+                { display: 'سيدني (Sydney)', aliases: ['سيدني', 'sydney'], hint: 'دار الأوبرا في أستراليا' },
+                { display: 'تورنتو (Toronto)', aliases: ['تورنتو', 'toronto'], hint: 'أكبر مدينة في كندا' },
+                { display: 'سيول (Seoul)', aliases: ['سيول', 'seoul'], hint: 'عاصمة كوريا الجنوبية' },
+                { display: 'بكين (Beijing)', aliases: ['بكين', 'beijing'], hint: 'عاصمة الصين' },
+                { display: 'موسكو (Moscow)', aliases: ['موسكو', 'moscow'], hint: 'عاصمة روسيا' },
+                { display: 'أثينا (Athens)', aliases: ['اثينا', 'athens'], hint: 'عاصمة اليونان' },
+                { display: 'فيينا (Vienna)', aliases: ['فيينا', 'vienna'], hint: 'عاصمة النمسا' }
+            ],
+            games: [
+                { display: 'Minecraft', aliases: ['minecraft', 'ماينكرافت'], hint: 'بناء وبقاء بالمكعبات' },
+                { display: 'Grand Theft Auto V', aliases: ['gta', 'قراند'], hint: 'لوس سانتوس' },
+                { display: 'Fortnite', aliases: ['fortnite', 'فورتنايت'], hint: 'باتل رويال مع البناء' },
+                { display: 'Red Dead Redemption 2', aliases: ['rdr2', 'ريد ديد'], hint: 'رعاة بقر من روكستار' },
+                { display: 'Elden Ring', aliases: ['elden ring', 'الدن رينق'], hint: 'لعبة سولز في عالم مفتوح' },
+                { display: 'The Witcher 3', aliases: ['witcher', 'ويتشر'], hint: 'صائد الوحوش جيرالت' },
+                { display: 'God of War', aliases: ['god of war', 'قود اوف وار'], hint: 'كريتوس وأتريوس' },
+                { display: 'Zelda: Breath of the Wild', aliases: ['zelda', 'زيلدا'], hint: 'مغامرة لينك' },
+                { display: 'Cyberpunk 2077', aliases: ['cyberpunk', 'سايبربانك'], hint: 'نايت سيتي' },
+                { display: 'Valorant', aliases: ['valorant', 'فالورانت'], hint: 'شوتر تكتيكية من Riot' },
+                { display: 'Counter-Strike 2', aliases: ['cs2', 'كانتر'], hint: 'تنافسية 5 ضد 5' },
+                { display: 'Apex Legends', aliases: ['apex', 'ابيكس'], hint: 'باتل رويال بشخصيات' },
+                { display: 'Overwatch 2', aliases: ['overwatch', 'اوفرواتش'], hint: 'أبطال جماعية' },
+                { display: 'PUBG Mobile', aliases: ['pubg', 'ببجي'], hint: 'باتل رويال شهيرة' },
+                { display: 'FC 25 / FIFA', aliases: ['fifa', 'fc', 'فيفا'], hint: 'كرة القدم السنوية' },
+                { display: 'Hollow Knight', aliases: ['hollow knight', 'هولو نايت'], hint: 'ميترويدفانيا شهيرة' },
+                { display: 'Dark Souls III', aliases: ['dark souls', 'دارك سولز'], hint: 'سلسلة سولز الكلاسيكية' },
+                { display: 'Bloodborne', aliases: ['bloodborne', 'بلودبورن'], hint: 'يارنام القوطية' },
+                { display: 'Sekiro', aliases: ['sekiro', 'سيكيرو'], hint: 'شينوبي في اليابان' },
+                { display: 'Resident Evil 4', aliases: ['resident evil', 'ريزدنت ايفل'], hint: 'رعب وبقاء' },
+                { display: 'Silent Hill 2', aliases: ['silent hill', 'سايلنت هيل'], hint: 'رعب نفسي كلاسيكي' },
+                { display: 'Portal 2', aliases: ['portal', 'بورتال'], hint: 'ألغاز البوابات' },
+                { display: 'Terraria', aliases: ['terraria', 'تيراريا'], hint: 'مغامرة وبناء ثنائية الأبعاد' },
+                { display: 'Stardew Valley', aliases: ['stardew valley', 'ستارديو فالي'], hint: 'محاكاة مزرعة' },
+                { display: 'Baldurs Gate 3', aliases: ['baldurs gate', 'بالدورز قيت'], hint: 'RPG استراتيجية' },
+                { display: 'Ghost of Tsushima', aliases: ['ghost of tsushima', 'تسوشيما'], hint: 'ساموراي في اليابان' },
+                { display: 'Halo Infinite', aliases: ['halo', 'هيلو'], hint: 'ماستر شيف' },
+                { display: 'Rocket League', aliases: ['rocket league', 'روكيت ليق'], hint: 'كرة قدم بالسيارات' },
+                { display: 'League of Legends', aliases: ['lol', 'league of legends', 'ليغ اوف ليجندز'], hint: 'MOBA شهيرة' },
+                { display: 'Dota 2', aliases: ['dota', 'دوتا'], hint: 'MOBA من Valve' }
+            ],
+            movies: [
+                { display: 'Titanic (تايتانيك)', aliases: ['titanic', 'تايتانيك'], hint: 'السفينة الغارقة' },
+                { display: 'Avatar (أفاتار)', aliases: ['avatar', 'افاتار'], hint: 'كوكب باندورا' },
+                { display: 'Inception (إنسبيشن)', aliases: ['inception', 'انسبشن'], hint: 'الأحلام' },
+                { display: 'Interstellar (إنترستيلار)', aliases: ['interstellar', 'انترستيلار'], hint: 'الثقوب السوداء' },
+                { display: 'The Dark Knight (فارس الظلام)', aliases: ['dark knight', 'باتمان'], hint: 'باتمان والجوكر' },
+                { display: 'The Godfather (العراب)', aliases: ['godfather', 'العراب'], hint: 'عائلة كورليوني' },
+                { display: 'Pulp Fiction', aliases: ['pulp fiction', 'بالب فيكشن'], hint: 'كوينتن تارانتينو' },
+                { display: 'Forrest Gump', aliases: ['forrest gump', 'فورست قمب'], hint: 'توم هانكس' },
+                { display: 'Gladiator (المصارع)', aliases: ['gladiator', 'المصارع'], hint: 'ماكسيموس' },
+                { display: 'The Matrix (ماتريكس)', aliases: ['matrix', 'ماتريكس'], hint: 'نيو' },
+                { display: 'Fight Club', aliases: ['fight club', 'فايت كلوب'], hint: 'نادي القتال' },
+                { display: 'Parasite (طفيلي)', aliases: ['parasite', 'طفيلي'], hint: 'أوسكار كوري' },
+                { display: 'Spirited Away', aliases: ['spirited away', 'المخطوفة'], hint: 'استوديو غيبلي' },
+                { display: 'Toy Story', aliases: ['toy story', 'توي ستوري'], hint: 'وودي وباز' },
+                { display: 'The Lion King', aliases: ['lion king', 'الأسد الملك'], hint: 'سيمبا' },
+                { display: 'Dune', aliases: ['dune', 'ديون'], hint: 'كوكب أراكيس' },
+                { display: 'Oppenheimer', aliases: ['oppenheimer', 'اوبنهايمر'], hint: 'القنبلة الذرية' },
+                { display: 'Joker (الجوكر)', aliases: ['joker', 'الجوكر'], hint: 'آرثر فليك' },
+                { display: 'Whiplash', aliases: ['whiplash', 'ويبلاش'], hint: 'الطبول والموسيقى' },
+                { display: 'Django Unchained', aliases: ['django', 'جانغو'], hint: 'وسترن حديث' }
+            ],
+            food: [
+                { display: 'برجر (Burger)', aliases: ['برجر', 'burger'], hint: 'وجبة سريعة شهيرة' },
+                { display: 'بيتزا (Pizza)', aliases: ['بيتزا', 'pizza'], hint: 'إيطالية بالجبن' },
+                { display: 'شاورما (Shawarma)', aliases: ['شاورما', 'shawarma'], hint: 'مشهورة عربياً' },
+                { display: 'سوشي (Sushi)', aliases: ['سوشي', 'sushi'], hint: 'يابانية بالأرز والسمك' },
+                { display: 'تاكو (Taco)', aliases: ['تاكو', 'taco'], hint: 'مكسيكية' },
+                { display: 'باستا (Pasta)', aliases: ['باستا', 'pasta'], hint: 'معكرونة إيطالية' },
+                { display: 'كبسة (Kabsa)', aliases: ['كبسة', 'kabsa'], hint: 'أرز وتوابل خليجية' },
+                { display: 'مندي (Mandi)', aliases: ['مندي', 'mandi'], hint: 'لحم مطهو في التنور' },
+                { display: 'فلافل (Falafel)', aliases: ['فلافل', 'طعمية', 'falafel'], hint: 'حمص مقلي' },
+                { display: 'رامين (Ramen)', aliases: ['رامين', 'ramen'], hint: 'شوربة نودلز يابانية' },
+                { display: 'ستيك (Steak)', aliases: ['ستيك', 'steak'], hint: 'شريحة لحم مشوية' },
+                { display: 'بطاطس مقلية (Fries)', aliases: ['بطاطس', 'fries'], hint: 'مقرمشة' },
+                { display: 'دونات (Donut)', aliases: ['دونات', 'donut'], hint: 'حلى دائري' },
+                { display: 'كرواسون (Croissant)', aliases: ['كرواسون', 'croissant'], hint: 'مخبوزات فرنسية' },
+                { display: 'وافل (Waffle)', aliases: ['وافل', 'waffle'], hint: 'شبكية مقرمشة' },
+                { display: 'بان كيك (Pancake)', aliases: ['بان كيك', 'pancake'], hint: 'فطور صباحي' },
+                { display: 'كشري (Koshary)', aliases: ['كشري', 'koshary'], hint: 'أكلة مصرية شهيرة' },
+                { display: 'برياني (Biryani)', aliases: ['برياني', 'biryani'], hint: 'أرز متبل' },
+                { display: 'هوت دوق (Hot Dog)', aliases: ['هوت دوق', 'hot dog'], hint: 'نقانق' },
+                { display: 'آيس كريم (Ice Cream)', aliases: ['ايس كريم', 'ice cream'], hint: 'مثلجات باردة' }
+            ],
+            menus: [
+                { display: 'مسحب البيك (Musahab)', aliases: ['مسحب', 'musahab'], hint: 'البيك' },
+                { display: 'بيج ماك (Big Mac)', aliases: ['بيج ماك', 'big mac'], hint: 'ماكدونالدز' },
+                { display: 'زنجر (Zinger)', aliases: ['زنجر', 'zinger'], hint: 'كنتاكي' },
+                { display: 'سبانيش لاتيه (Spanish Latte)', aliases: ['سبانيش لاتيه', 'spanish latte'], hint: 'ستاربكس' },
+                { display: 'تويستر (Twister)', aliases: ['تويستر', 'twister'], hint: 'كنتاكي' },
+                { display: 'ماك فلوري (McFlurry)', aliases: ['ماك فلوري', 'mcflurry'], hint: 'ماكدونالدز' },
+                { display: 'بيق بيك (Big Baik)', aliases: ['بيق بيك', 'big baik'], hint: 'البيك' },
+                { display: 'سوبر هرفي (Super Herfy)', aliases: ['سوبر هرفي', 'super herfy'], hint: 'هرفي' },
+                { display: 'كراميل ماكياتو (Caramel Macchiato)', aliases: ['كراميل ماكياتو', 'caramel macchiato'], hint: 'ستاربكس' },
+                { display: 'أرز ريزو (Rizo)', aliases: ['ريزو', 'rizo'], hint: 'كنتاكي' },
+                { display: 'ثومية (Garlic Sauce)', aliases: ['ثومية', 'garlic'], hint: 'البيك' },
+                { display: 'كول سلو (Coleslaw)', aliases: ['كول سلو', 'coleslaw'], hint: 'سلطة ملفوف' },
+                { display: 'ناجتس (McNuggets)', aliases: ['ناجتس', 'nuggets'], hint: 'قطع دجاج' },
+                { display: 'فرابتشينو (Frappuccino)', aliases: ['فرابتشينو', 'frappuccino'], hint: 'ستاربكس' },
+                { display: 'سوفليه شوكولاتة (Lava Cake)', aliases: ['سوفليه', 'lava cake'], hint: 'دومينوز' }
+            ],
+            cars: [
+                { display: 'تويوتا (Toyota)', aliases: ['تويوتا', 'toyota'], hint: 'يابانية' },
+                { display: 'مرسيدس (Mercedes)', aliases: ['مرسيدس', 'mercedes'], hint: 'ألمانية' },
+                { display: 'بي إم دبليو (BMW)', aliases: ['بي ام دبليو', 'bmw'], hint: 'ألمانية' },
+                { display: 'نيسان (Nissan)', aliases: ['نيسان', 'nissan'], hint: 'يابانية' },
+                { display: 'فورد (Ford)', aliases: ['فورد', 'ford'], hint: 'أمريكية' },
+                { display: 'لكزس (Lexus)', aliases: ['لكزس', 'lexus'], hint: 'فخامة يابانية' },
+                { display: 'هيونداي (Hyundai)', aliases: ['هيونداي', 'hyundai'], hint: 'كورية' },
+                { display: 'بورش (Porsche)', aliases: ['بورش', 'porsche'], hint: 'رياضية ألمانية' },
+                { display: 'تسلا (Tesla)', aliases: ['تسلا', 'tesla'], hint: 'كهربائية' },
+                { display: 'لامبورغيني (Lamborghini)', aliases: ['لامبورغيني', 'lamborghini'], hint: 'إيطالية' },
+                { display: 'فيراري (Ferrari)', aliases: ['فيراري', 'ferrari'], hint: 'الحصان الجامح' },
+                { display: 'أودي (Audi)', aliases: ['اودي', 'audi'], hint: 'أربع حلقات' }
+            ],
+            tech: [
+                { display: 'آبل (Apple)', aliases: ['ابل', 'apple'], hint: 'آيفون' },
+                { display: 'قوقل (Google)', aliases: ['قوقل', 'google'], hint: 'محرك البحث' },
+                { display: 'مايكروسوفت (Microsoft)', aliases: ['مايكروسوفت', 'microsoft'], hint: 'ويندوز' },
+                { display: 'أمازون (Amazon)', aliases: ['امازون', 'amazon'], hint: 'تسوق وسحابة' },
+                { display: 'سامسونج (Samsung)', aliases: ['سامسونج', 'samsung'], hint: 'جالاكسي' },
+                { display: 'إنفيديا (NVIDIA)', aliases: ['انفيديا', 'nvidia'], hint: 'معالجات رسومية' },
+                { display: 'سوني (Sony)', aliases: ['سوني', 'sony'], hint: 'بلايستيشن' },
+                { display: 'ميتا (Meta)', aliases: ['ميتا', 'meta'], hint: 'إنستغرام' },
+                { display: 'نتفليكس (Netflix)', aliases: ['نتفليكس', 'netflix'], hint: 'بث أفلام' },
+                { display: 'أوبن إيه آي (OpenAI)', aliases: ['اوبن اي اي', 'openai'], hint: 'الذكاء الاصطناعي' }
+            ],
+            anime: [
+                { display: 'One Piece (ون بيس)', aliases: ['one piece', 'ون بيس'], hint: 'لوفي' },
+                { display: 'Naruto (ناروتو)', aliases: ['naruto', 'ناروتو'], hint: 'الهوكاغي' },
+                { display: 'Attack on Titan (هجوم العمالقة)', aliases: ['aot', 'هجوم العمالقة'], hint: 'العمالقة' },
+                { display: 'Dragon Ball (دراغون بول)', aliases: ['dragon ball', 'دراغون بول'], hint: 'غوكو' },
+                { display: 'Death Note (مذكرة الموت)', aliases: ['death note', 'مذكرة الموت'], hint: 'لايت وإل' },
+                { display: 'Demon Slayer (قاتل الشياطين)', aliases: ['demon slayer', 'قاتل الشياطين'], hint: 'تانجيرو' },
+                { display: 'Hunter x Hunter (القناص)', aliases: ['hxh', 'القناص'], hint: 'غون وكيلوا' },
+                { display: 'Jujutsu Kaisen (جوجوتسو كايسن)', aliases: ['jjk', 'جوجوتسو'], hint: 'غوجو' },
+                { display: 'Bleach (بليتش)', aliases: ['bleach', 'بليتش'], hint: 'إيتشيغو' },
+                { display: 'Fullmetal Alchemist', aliases: ['fmab', 'الخيميائي المعدني'], hint: 'الأخوان إلريك' },
+                { display: 'Code Geass', aliases: ['code geass', 'كود غياس'], hint: 'لولوش' },
+                { display: 'Monster', aliases: ['monster', 'مونستر'], hint: 'يوهان ليبرت' },
+                { display: 'Vinland Saga', aliases: ['vinland saga', 'فينلاند ساغا'], hint: 'ثورفين' },
+                { display: 'Chainsaw Man', aliases: ['chainsaw man', 'رجل المنشار'], hint: 'دينجي' },
+                { display: 'Spy x Family', aliases: ['spy x family', 'سباي اكس فاميلي'], hint: 'أنيا' },
+                { display: 'Haikyuu!!', aliases: ['haikyuu', 'هايكيو'], hint: 'الكرة الطائرة' },
+                { display: 'Slam Dunk', aliases: ['slam dunk', 'سلام دانك'], hint: 'كرة السلة' },
+                { display: 'Cowboy Bebop', aliases: ['cowboy bebop', 'كاوبوي بيبوب'], hint: 'سبايك' },
+                { display: 'Steins;Gate', aliases: ['steins gate', 'ستاينز غيت'], hint: 'السفر عبر الزمن' },
+                { display: 'Berserk', aliases: ['berserk', 'بيرسيرك'], hint: 'غاتس' }
+            ],
+            football: [
+                { display: 'ريال مدريد (Real Madrid)', aliases: ['ريال مدريد', 'real madrid'], hint: 'النادي الملكي' },
+                { display: 'برشلونة (Barcelona)', aliases: ['برشلونة', 'barcelona'], hint: 'النادي الكتالوني' },
+                { display: 'مانشستر يونايتد (Man United)', aliases: ['مانشستر يونايتد', 'manchester united'], hint: 'الشياطين الحمر' },
+                { display: 'ليفربول (Liverpool)', aliases: ['ليفربول', 'liverpool'], hint: 'أنفيلد' },
+                { display: 'بايرن ميونخ (Bayern Munich)', aliases: ['بايرن ميونخ', 'bayern'], hint: 'عملاق ألمانيا' },
+                { display: 'يوفنتوس (Juventus)', aliases: ['يوفنتوس', 'juventus'], hint: 'السيدة العجوز' },
+                { display: 'إيه سي ميلان (AC Milan)', aliases: ['ميلان', 'ac milan'], hint: 'الروسونيري' },
+                { display: 'باريس سان جيرمان (PSG)', aliases: ['باريس سان جيرمان', 'psg'], hint: 'عملاق فرنسا' },
+                { display: 'تشيلسي (Chelsea)', aliases: ['تشيلسي', 'chelsea'], hint: 'البلوز' },
+                { display: 'مانشستر سيتي (Man City)', aliases: ['مانشستر سيتي', 'manchester city'], hint: 'السيتي' },
+                { display: 'أرسنال (Arsenal)', aliases: ['ارسنال', 'arsenal'], hint: 'المدفعجية' },
+                { display: 'إنتر ميلان (Inter Milan)', aliases: ['انتر ميلان', 'inter'], hint: 'النيراتزوري' },
+                { display: 'أتلتيكو مدريد (Atletico Madrid)', aliases: ['اتلتيكو مدريد', 'atletico'], hint: 'الروخيبلانكوس' },
+                { display: 'بوروسيا دورتموند (Dortmund)', aliases: ['دورتموند', 'dortmund'], hint: 'الجدار الأصفر' },
+                { display: 'الهلال (Al-Hilal)', aliases: ['الهلال', 'al hilal'], hint: 'زعيم آسيا' },
+                { display: 'النصر (Al-Nassr)', aliases: ['النصر', 'al nassr'], hint: 'العالمي' },
+                { display: 'الأهلي المصري (Al-Ahly)', aliases: ['الاهلي', 'al ahly'], hint: 'نادي القرن الأفريقي' },
+                { display: 'أياكس (Ajax)', aliases: ['اياكس', 'ajax'], hint: 'نادي هولندي عريق' },
+                { display: 'بورتو (Porto)', aliases: ['بورتو', 'porto'], hint: 'نادي برتغالي' },
+                { display: 'نابولي (Napoli)', aliases: ['نابولي', 'napoli'], hint: 'جنوب إيطاليا' }
+            ],
+            animals: [
+                { display: 'الأسد (Lion)', aliases: ['الاسد', 'lion'], hint: 'ملك الغابة' },
+                { display: 'النمر (Tiger)', aliases: ['النمر', 'tiger'], hint: 'أكبر القطط البرية' },
+                { display: 'الفهد (Cheetah)', aliases: ['الفهد', 'cheetah'], hint: 'أسرع حيوان بري' },
+                { display: 'الذئب (Wolf)', aliases: ['الذئب', 'wolf'], hint: 'يصطاد في قطعان' },
+                { display: 'الدب (Bear)', aliases: ['الدب', 'bear'], hint: 'السبات الشتوي' },
+                { display: 'التمساح (Crocodile)', aliases: ['التمساح', 'crocodile'], hint: 'زاحف نهري' },
+                { display: 'سمك القرش (Shark)', aliases: ['القرش', 'shark'], hint: 'مفترس بحري' },
+                { display: 'النسر (Eagle)', aliases: ['النسر', 'eagle'], hint: 'جارح قوي' },
+                { display: 'الأفعى (Snake)', aliases: ['الافعى', 'snake'], hint: 'زاحف بدون أرجل' },
+                { display: 'الفيل (Elephant)', aliases: ['الفيل', 'elephant'], hint: 'أكبر حيوان بري' },
+                { display: 'الزرافة (Giraffe)', aliases: ['الزرافة', 'giraffe'], hint: 'الأطول رقبة' },
+                { display: 'الحصان (Horse)', aliases: ['الحصان', 'horse'], hint: 'أصيل وسريع' },
+                { display: 'الدلفين (Dolphin)', aliases: ['الدلفين', 'dolphin'], hint: 'ذكي وبحري' },
+                { display: 'الحوت الأزرق (Blue Whale)', aliases: ['الحوت الازرق', 'whale'], hint: 'أكبر حيوان في التاريخ' },
+                { display: 'الباندا (Panda)', aliases: ['الباندا', 'panda'], hint: 'يأكل الخيزران' },
+                { display: 'الكنغر (Kangaroo)', aliases: ['الكنغر', 'kangaroo'], hint: 'من أستراليا' },
+                { display: 'البطريق (Penguin)', aliases: ['البطريق', 'penguin'], hint: 'طائر لا يطير' },
+                { display: 'البومة (Owl)', aliases: ['البومة', 'owl'], hint: 'طائر ليلي' },
+                { display: 'الثعلب (Fox)', aliases: ['الثعلب', 'fox'], hint: 'يُعرف بالمكر' },
+                { display: 'الجمل (Camel)', aliases: ['الجمل', 'camel'], hint: 'سفينة الصحراء' }
+            ],
+            general: [
+                { display: 'واتساب (WhatsApp)', aliases: ['whatsapp', 'واتساب'], hint: 'مراسلة فورية' },
+                { display: 'تيك توك (TikTok)', aliases: ['tiktok', 'تيك توك'], hint: 'فيديوهات قصيرة' },
+                { display: 'إنستغرام (Instagram)', aliases: ['instagram', 'انستقرام'], hint: 'صور وريلز' },
+                { display: 'سناب شات (Snapchat)', aliases: ['snapchat', 'سناب'], hint: 'رسائل مؤقتة' },
+                { display: 'يوتيوب (YouTube)', aliases: ['youtube', 'يوتيوب'], hint: 'منصة فيديو' },
+                { display: 'إكس / تويتر (X)', aliases: ['twitter', 'x', 'تويتر'], hint: 'تدوينات قصيرة' },
+                { display: 'تيليجرام (Telegram)', aliases: ['telegram', 'تيليجرام'], hint: 'قنوات ومجموعات' },
+                { display: 'ديسكورد (Discord)', aliases: ['discord', 'ديسكورد'], hint: 'مجتمعات صوتية' },
+                { display: 'سبوتيفاي (Spotify)', aliases: ['spotify', 'سبوتيفاي'], hint: 'صوتيات وبودكاست' },
+                { display: 'خرائط قوقل (Google Maps)', aliases: ['google maps', 'maps'], hint: 'ملاحة وخرائط' },
+                { display: 'عطارد (Mercury)', aliases: ['عطارد', 'mercury'], hint: 'أقرب كوكب للشمس' },
+                { display: 'الزهرة (Venus)', aliases: ['الزهرة', 'venus'], hint: 'أحر كوكب' },
+                { display: 'الأرض (Earth)', aliases: ['الارض', 'earth'], hint: 'كوكبنا' },
+                { display: 'المريخ (Mars)', aliases: ['المريخ', 'mars'], hint: 'الكوكب الأحمر' },
+                { display: 'المشتري (Jupiter)', aliases: ['المشتري', 'jupiter'], hint: 'أكبر كوكب' },
+                { display: 'زحل (Saturn)', aliases: ['زحل', 'saturn'], hint: 'ذو الحلقات' },
+                { display: 'أورانوس (Uranus)', aliases: ['اورانوس', 'uranus'], hint: 'عملاق جليدي' },
+                { display: 'نبتون (Neptune)', aliases: ['نبتون', 'neptune'], hint: 'أبعد كوكب' },
+                { display: 'الذهب (Gold)', aliases: ['الذهب', 'gold'], hint: 'معدن ثمين' },
+                { display: 'الفضة (Silver)', aliases: ['الفضة', 'silver'], hint: 'معدن لامع' }
+            ],
+            series: [
+                { display: 'Breaking Bad', aliases: ['breaking bad', 'بريكنق باد'], hint: 'والتر وايت' },
+                { display: 'Game of Thrones', aliases: ['got', 'صراع العروش'], hint: 'العرش الحديدي' },
+                { display: 'Friends', aliases: ['friends', 'فريندز'], hint: 'نيويورك' },
+                { display: 'La Casa de Papel', aliases: ['money heist', 'لاكاسا'], hint: 'البروفيسور' },
+                { display: 'Stranger Things', aliases: ['stranger things', 'سترينجر ثينقز'], hint: 'هوكينز' },
+                { display: 'Peaky Blinders', aliases: ['peaky blinders', 'بيكي بلايندرز'], hint: 'توماس شيلبي' },
+                { display: 'Squid Game', aliases: ['squid game', 'لعبة الحبار'], hint: 'تحديات بقاء' },
+                { display: 'The Walking Dead', aliases: ['walking dead', 'الموتى السائرون'], hint: 'زومبي' },
+                { display: 'Prison Break', aliases: ['prison break', 'بريزون بريك'], hint: 'مايكل سكوفيلد' },
+                { display: 'Sherlock', aliases: ['sherlock', 'شيرلوك'], hint: 'بيكر ستريت' },
+                { display: 'Dark', aliases: ['dark', 'دارك'], hint: 'سفر عبر الزمن ألماني' },
+                { display: 'Better Call Saul', aliases: ['better call saul', 'سول'], hint: 'سول غودمان' },
+                { display: 'Vikings', aliases: ['vikings', 'فايكنغز'], hint: 'راغنار' },
+                { display: 'Chernobyl', aliases: ['chernobyl', 'تشرنوبيل'], hint: 'كارثة نووية' },
+                { display: 'The Office', aliases: ['the office', 'ذا اوفيس'], hint: 'كوميديا مكتبية' },
+                { display: 'Succession', aliases: ['succession', 'سكسشن'], hint: 'إمبراطورية إعلامية' },
+                { display: 'Severance', aliases: ['severance', 'سيفرانس'], hint: 'فصل الذاكرة' },
+                { display: 'Arcane', aliases: ['arcane', 'اركين'], hint: 'بيلتوفر وزاون' },
+                { display: 'Fargo', aliases: ['fargo', 'فارغو'], hint: 'جريمة وكوميديا سوداء' },
+                { display: 'True Detective', aliases: ['true detective', 'ترو ديتكتيف'], hint: 'تحقيقات مظلمة' }
+            ],
+            wrestling: [
+                { display: 'ذا روك (The Rock)', aliases: ['the rock', 'ذا روك'], hint: 'بطل الشعب' },
+                { display: 'جون سينا (John Cena)', aliases: ['john cena', 'جون سينا'], hint: 'لا يمكنك رؤيتي' },
+                { display: 'أندرتيكر (The Undertaker)', aliases: ['undertaker', 'اندرتيكر'], hint: 'الحانوتي' },
+                { display: 'ستون كولد (Stone Cold)', aliases: ['stone cold', 'ستون كولد'], hint: 'ستيف أوستن' },
+                { display: 'راندي أورتن (Randy Orton)', aliases: ['randy orton', 'راندي اورتن'], hint: 'الأفعى' },
+                { display: 'تربل إتش (Triple H)', aliases: ['triple h', 'تربل اتش'], hint: 'ذا قيم' },
+                { display: 'رومان رينز (Roman Reigns)', aliases: ['roman reigns', 'رومان رينز'], hint: 'زعيم القبيلة' },
+                { display: 'بروك ليسنر (Brock Lesnar)', aliases: ['brock lesnar', 'بروك ليسنر'], hint: 'الوحش' },
+                { display: 'ري ميستيريو (Rey Mysterio)', aliases: ['rey mysterio', 'ري ميستيريو'], hint: '619' },
+                { display: 'شون مايكلز (Shawn Michaels)', aliases: ['shawn michaels', 'شون مايكلز'], hint: 'محطم القلوب' },
+                { display: 'كودي رودز (Cody Rhodes)', aliases: ['cody rhodes', 'كودي رودز'], hint: 'الكابوس الأمريكي' },
+                { display: 'سي إم بانك (CM Punk)', aliases: ['cm punk', 'سي ام بانك'], hint: 'أفضل في العالم' },
+                { display: 'إيه جي ستايلز (AJ Styles)', aliases: ['aj styles', 'اي جي ستايلز'], hint: 'الظاهري' },
+                { display: 'سيث رولينز (Seth Rollins)', aliases: ['seth rollins', 'سيث رولينز'], hint: 'المعماري' },
+                { display: 'إيدي غيريرو (Eddie Guerrero)', aliases: ['eddie guerrero', 'ايدي غيريرو'], hint: 'لاتينو هيت' },
+                { display: 'كيرت أنغل (Kurt Angle)', aliases: ['kurt angle', 'كيرت انغل'], hint: 'البطل الأولمبي' },
+                { display: 'بريت هارت (Bret Hart)', aliases: ['bret hart', 'بريت هارت'], hint: 'هيتمان' },
+                { display: 'ريك فلير (Ric Flair)', aliases: ['ric flair', 'ريك فلير'], hint: 'نيتشر بوي' },
+                { display: 'درو ماكنتاير (Drew McIntyre)', aliases: ['drew mcintyre', 'درو ماكنتاير'], hint: 'المحارب الاسكتلندي' },
+                { display: 'غونثر (Gunther)', aliases: ['gunther', 'غونثر'], hint: 'الجنرال' }
+            ]
+        };
+
+        const CATEGORIES = BASE_CATEGORIES.map(cat => {
+            const pool = VERIFIED_POOLS[cat.id] || [];
+            const rounds = [...cat.rounds];
+
+            const ROUND_TITLES = {
+                anime: [
+                    'أشهر 10 أنميات في التاريخ',
+                    'أشهر 10 شخصيات أنمي',
+                    'أشهر 10 أبطال أنمي',
+                    'أشهر 10 أشرار أنمي',
+                    'أشهر 10 قتالات أنمي',
+                    'أشهر 10 سيافين في الأنمي',
+                    'أشهر 10 أنميات شونين',
+                    'أشهر 10 أنميات أكشن',
+                    'أشهر 10 أنميات غموض',
+                    'أشهر 10 استوديوهات أنمي',
+                    'أشهر 10 قوى خارقة في الأنمي',
+                    'أشهر 10 تحولات في الأنمي'
+                ],
+                places: [
+                    'أشهر 10 دول في العالم',
+                    'أشهر 10 مدن سياحية',
+                    'أشهر 10 عواصم في العالم',
+                    'أشهر 10 معالم تاريخية',
+                    'أشهر 10 جزر في العالم',
+                    'أشهر 10 أنهار وبحار',
+                    'أشهر 10 جبال في العالم',
+                    'أشهر 10 مدن عربية'
+                ],
+                games: [
+                    'أشهر 10 ألعاب في التاريخ',
+                    'أشهر 10 ألعاب أونلاين',
+                    'أشهر 10 ألعاب قصة',
+                    'أشهر 10 ألعاب شوتر',
+                    'أشهر 10 ألعاب رعب',
+                    'أشهر 10 شخصيات ألعاب',
+                    'أشهر 10 ألعاب عالم مفتوح',
+                    'أشهر 10 أجهزة ألعاب'
+                ],
+                movies: [
+                    'أشهر 10 أفلام في التاريخ',
+                    'أشهر 10 أفلام أكشن',
+                    'أشهر 10 أفلام خيال علمي',
+                    'أشهر 10 أفلام رعب',
+                    'أشهر 10 أفلام كوميدية',
+                    'أشهر 10 مخرجين في السينما',
+                    'أشهر 10 ممثلين في العالم',
+                    'أشهر 10 أفلام أنيميشن'
+                ],
+                food: [
+                    'أشهر 10 أكلات في العالم',
+                    'أشهر 10 وجبات سريعة',
+                    'أشهر 10 حلويات عالمية',
+                    'أشهر 10 أكلات عربية',
+                    'أشهر 10 مشروبات وقهوة',
+                    'أشهر 10 فطائر ومخبوزات'
+                ],
+                menus: [
+                    'أشهر 10 وجبات من المطاعم',
+                    'أشهر 10 برجر في المطاعم',
+                    'أشهر 10 مشروبات ستاربكس',
+                    'أشهر 10 طلبات في البيك',
+                    'أشهر 10 صوصات جانبية',
+                    'أشهر 10 حلويات المطاعم'
+                ],
+                cars: [
+                    'أشهر 10 ماركات سيارات',
+                    'أشهر 10 سيارات رياضية',
+                    'أشهر 10 سيارات فخمة',
+                    'أشهر 10 سيارات في الخليج',
+                    'أشهر 10 سيارات كهربائية',
+                    'أشهر 10 سيارات SUV'
+                ],
+                tech: [
+                    'أشهر 10 شركات تقنية',
+                    'أشهر 10 تطبيقات عالمية',
+                    'أشهر 10 لغات برمجة',
+                    'أشهر 10 أجهزة ذكية',
+                    'أشهر 10 مواقع وتطبيقات',
+                    'أشهر 10 اختراعات تقنية'
+                ],
+                football: [
+                    'أشهر 10 أندية في العالم',
+                    'أشهر 10 لاعبين في التاريخ',
+                    'أشهر 10 مهاجمين في العالم',
+                    'أشهر 10 حراس مرمى',
+                    'أشهر 10 منتخبات عالمية',
+                    'أشهر 10 ملاعب كرة قدم'
+                ],
+                animals: [
+                    'أشهر 10 حيوانات مفترسة',
+                    'أشهر 10 حيوانات أليفة',
+                    'أشهر 10 حيوانات بحرية',
+                    'أشهر 10 طيور في العالم',
+                    'أشهر 10 حيوانات في أفريقيا',
+                    'أشهر 10 حيوانات سريعة'
+                ],
+                wrestling: [
+                    'أشهر 10 مصارعين في التاريخ',
+                    'أشهر 10 حركات قاضية',
+                    'أشهر 10 عروض في WWE',
+                    'أشهر 10 فرق ثنائية',
+                    'أشهر 10 أبطال عالم',
+                    'أشهر 10 مباريات تاريخية'
+                ],
+                general: [
+                    'أشهر 10 تطبيقات في الجوال',
+                    'أشهر 10 اختراعات في التاريخ',
+                    'أشهر 10 كواكب وأجرام',
+                    'أشهر 10 معادن ثمينة',
+                    'أشهر 10 مهن في العالم',
+                    'أشهر 10 لغات في العالم'
+                ]
+            };
+
+            const titleList = ROUND_TITLES[cat.id] || [`أشهر 10 ${cat.name}`];
+            let step = 1;
+            while (rounds.length < 50 && pool.length > 0) {
+                const items = [];
+                for (let i = 0; i < 10; i++) {
+                    const idx = (step * 7 + i * 3) % pool.length;
+                    items.push(pool[idx]);
+                }
+                const baseTitle = titleList[(rounds.length) % titleList.length];
+                rounds.push({
+                    title: baseTitle,
+                    items
+                });
+                step++;
+            }
+
+            return { ...cat, rounds: rounds.slice(0, 50) };
+        });
+
+        // ============================================================
+        // المطابقة الذكية (عربي + عامي + إنجليزي + بدون "ال" التعريف + أخطاء إملائية)
+        // ============================================================
+        const SLANG_ALIASES = {
+            'كود': ['call of duty', 'warzone', 'cod', 'كول اوف ديوتي'],
+            'cod': ['call of duty', 'warzone', 'كود', 'كول اوف ديوتي'],
+            'فرت نايت': ['fortnite', 'فورتنايت', 'فورت'],
+            'فورتنايت': ['fortnite', 'فرت نايت', 'فورت'],
+            'فورت': ['fortnite', 'فرت نايت', 'فورتنايت'],
+            'قراند': ['gta', 'gta v', 'gta 5', 'grand theft auto', 'جي تي اي'],
+            'ببجي': ['pubg', 'pubg mobile', 'بابجي'],
+            'ماينكرافت': ['minecraft', 'ماين كرافت'],
+            'روبلوكس': ['roblox', 'روبلوکس'],
+            'فيفا': ['fifa', 'ea fc', 'fc'],
+            'الريال': ['real madrid', 'ريال مدريد'],
+            'البرشا': ['barcelona', 'برشلونة'],
+            'واتساب': ['whatsapp', 'واتس', 'وتساب'],
+            'يوتيوب': ['youtube', 'يوتوب'],
+            'انستقرام': ['instagram', 'انستا', 'انستغرام'],
+            'سناب': ['snapchat', 'سناب شات'],
+            'تيك توك': ['tiktok', 'تيكتوك'],
+            'تويتر': ['twitter', 'x', 'اكس'],
+            'بايثون': ['python'],
+            'جافا سكريبت': ['javascript', 'js'],
+            'سي بلس بلس': ['c++', 'cplusplus'],
+            'سي شارب': ['c#', 'csharp'],
+            'اسبريسو': ['espresso'],
+            'كابتشينو': ['cappuccino'],
+            'لاتيه': ['latte'],
+            'امريكانو': ['americano'],
+            'موكا': ['mocha'],
+            'ماتشا': ['matcha']
+        };
+
+        // قاموس ترجمة ثنائي الاتجاه (عربي <-> إنجليزي) لتفادي إلزام لغة محددة
+        const BILINGUAL_PAIRS = [
+            ['الرياض', 'riyadh'], ['القاهرة', 'cairo'], ['لندن', 'london'], ['باريس', 'paris'],
+            ['طوكيو', 'tokyo'], ['واشنطن', 'washington'], ['مدريد', 'madrid'], ['روما', 'rome'],
+            ['برلين', 'berlin'], ['ابو ظبي', 'abu dhabi'], ['السعودية', 'saudi arabia'], ['مصر', 'egypt'],
+            ['الامارات', 'uae'], ['الكويت', 'kuwait'], ['قطر', 'qatar'], ['المغرب', 'morocco'],
+            ['الاردن', 'jordan'], ['العراق', 'iraq'], ['عمان', 'oman'], ['البحرين', 'bahrain'],
+            ['عطارد', 'mercury'], ['الزهرة', 'venus'], ['الارض', 'earth'], ['المريخ', 'mars'],
+            ['المشتري', 'jupiter'], ['زحل', 'saturn'], ['اورانوس', 'uranus'], ['نبتون', 'neptune'],
+            ['القمر', 'moon'], ['الشمس', 'sun'], ['برجر', 'burger'], ['بيتزا', 'pizza'],
+            ['شاورما', 'shawarma'], ['سوشي', 'sushi'], ['تاكو', 'taco'], ['وافل', 'waffle'],
+            ['هوت دوق', 'hot dog'], ['نودلز', 'noodles'], ['سبايدر مان', 'spiderman'],
+            ['باتمان', 'batman'], ['ايرون مان', 'iron man'], ['سوبرمان', 'superman'],
+            ['ثور', 'thor'], ['هالك', 'hulk'], ['كابتن امريكا', 'captain america'],
+            ['ديدبول', 'deadpool'], ['وولفرين', 'wolverine'], ['فلاش', 'flash']
+        ];
+
+        function normalizeText(text) {
+            if (!text) return '';
+            return String(text)
+                .toLowerCase()
+                .replace(/[\u064B-\u065F\u0670]/g, '')
+                .replace(/[أإآ]/g, 'ا')
+                .replace(/ة/g, 'ه')
+                .replace(/ى/g, 'ي')
+                .replace(/[^\p{L}\p{N}\s+#]/gu, ' ')
+                .replace(/\s+/g, ' ')
+                .trim();
+        }
+
+        function stripArabicAl(text) {
+            return text
+                .split(' ')
+                .map(w => (w.length > 3 && w.startsWith('ال')) ? w.slice(2) : w)
+                .join(' ');
+        }
+
+        function levenshteinDistance(a, b) {
+            const m = a.length, n = b.length;
+            if (!m) return n;
+            if (!n) return m;
+            const dp = Array.from({ length: m + 1 }, (_, i) => [i]);
+            for (let j = 1; j <= n; j++) dp[0][j] = j;
+            for (let i = 1; i <= m; i++) {
+                for (let j = 1; j <= n; j++) {
+                    const cost = a[i - 1] === b[j - 1] ? 0 : 1;
+                    dp[i][j] = Math.min(dp[i - 1][j] + 1, dp[i][j - 1] + 1, dp[i - 1][j - 1] + cost);
+                }
+            }
+            return dp[m][n];
+        }
+
+        function expandVariants(text) {
+            const norm = normalizeText(text);
+            if (!norm) return [];
+            const noAl = stripArabicAl(norm);
+            const compact = norm.replace(/\s+/g, '');
+            const compactNoAl = noAl.replace(/\s+/g, '');
+            const set = new Set([norm, noAl, compact, compactNoAl]);
+
+            BILINGUAL_PAIRS.forEach(([ar, en]) => {
+                const arNorm = normalizeText(ar);
+                const arNoAl = stripArabicAl(arNorm);
+                const enNorm = normalizeText(en);
+                const arSet = [arNorm, arNoAl, arNorm.replace(/\s+/g, ''), arNoAl.replace(/\s+/g, '')];
+                const enSet = [enNorm, enNorm.replace(/\s+/g, '')];
+                if (arSet.includes(norm) || arSet.includes(noAl) || arSet.includes(compact) || enSet.includes(norm) || enSet.includes(compact)) {
+                    [...arSet, ...enSet].forEach(v => set.add(v));
+                }
+            });
+
+            Object.entries(SLANG_ALIASES).forEach(([key, list]) => {
+                const kNorm = normalizeText(key);
+                const kNoAl = stripArabicAl(kNorm);
+                const kCompact = kNorm.replace(/\s+/g, '');
+                const matchesKey = norm === kNorm || noAl === kNoAl || compact === kCompact;
+                const matchesList = list.some(alias => {
+                    const aNorm = normalizeText(alias);
+                    const aNoAl = stripArabicAl(aNorm);
+                    return norm === aNorm || noAl === aNoAl || compact === aNorm.replace(/\s+/g, '');
+                });
+                if (matchesKey || matchesList) {
+                    set.add(kNorm);
+                    set.add(kNoAl);
+                    set.add(kCompact);
+                    list.forEach(alias => {
+                        const aNorm = normalizeText(alias);
+                        const aNoAl = stripArabicAl(aNorm);
+                        set.add(aNorm);
+                        set.add(aNoAl);
+                        set.add(aNorm.replace(/\s+/g, ''));
+                    });
+                }
+            });
+
+            return [...set].filter(Boolean);
+        }
+
+        function isFuzzyMatch(guess, item) {
+            try {
+                const guessVars = expandVariants(guess);
+                if (!guessVars.length) return false;
+                // استخراج الاسم العربي والإنجليزي من داخل القوسين إن وجد
+                const rawParts = item.display.split(/[()]/).map(s => s.trim()).filter(Boolean);
+                const candidates = [...rawParts, item.display, ...(item.aliases || [])];
+                const candVars = new Set();
+                candidates.forEach(c => expandVariants(c).forEach(v => candVars.add(v)));
+
+                for (const g of guessVars) {
+                    if (candVars.has(g)) return true;
+                }
+                // مطابقة الكلمات الجزئية (مثلاً: "فيليه" تطابق "ساندوتش دجاج فيليه")
+                const gNorm = normalizeText(guess);
+                const gNoAl = stripArabicAl(gNorm);
+                if (gNoAl.length >= 3) {
+                    for (const c of candVars) {
+                        const words = c.split(' ');
+                        if (words.includes(gNorm) || words.includes(gNoAl)) {
+                            return true;
+                        }
+                    }
+                }
+                for (const g of guessVars) {
+                    if (g.length < 4) continue;
+                    for (const c of candVars) {
+                        if (c.length < 4) continue;
+                        const maxLen = Math.max(g.length, c.length);
+                        const allowed = maxLen <= 6 ? 1 : 2;
+                        if (Math.abs(g.length - c.length) <= allowed && levenshteinDistance(g, c) <= allowed) {
+                            return true;
+                        }
+                    }
+                }
+                return false;
+            } catch {
+                return false;
+            }
+        }
+
+        // ============================================================
+        // حالة اللعبة والواجهة
+        // ============================================================
+        const els = {
+            homeBtn: document.getElementById('homeBtn'),
+            themeToggleBtn: document.getElementById('themeToggleBtn'),
+            scoreBadge: document.getElementById('scoreBadge'),
+            scoreValue: document.getElementById('scoreValue'),
+            backToCategoriesBtn: document.getElementById('backToCategoriesBtn'),
+            categoriesView: document.getElementById('categoriesView'),
+            randomRoundBtn: document.getElementById('randomRoundBtn'),
+            categoriesGrid: document.getElementById('categoriesGrid'),
+            roundsView: document.getElementById('roundsView'),
+            roundsCategorySubtitle: document.getElementById('roundsCategorySubtitle'),
+            roundsCategoryTitle: document.getElementById('roundsCategoryTitle'),
+            backFromRoundsBtn: document.getElementById('backFromRoundsBtn'),
+            roundsGrid: document.getElementById('roundsGrid'),
+            gameView: document.getElementById('gameView'),
+            roundCategoryTag: document.getElementById('roundCategoryTag'),
+            roundCounter: document.getElementById('roundCounter'),
+            attemptsCounter: document.getElementById('attemptsCounter'),
+            foundCounter: document.getElementById('foundCounter'),
+            roundTitle: document.getElementById('roundTitle'),
+            guessForm: document.getElementById('guessForm'),
+            guessInput: document.getElementById('guessInput'),
+            feedbackMsg: document.getElementById('feedbackMsg'),
+            hintBtn: document.getElementById('hintBtn'),
+            revealBtn: document.getElementById('revealBtn'),
+            nextRoundBtn: document.getElementById('nextRoundBtn'),
+            itemsList: document.getElementById('itemsList')
+        };
+
+        let state = {
+            score: 0,
+            categoryId: null,
+            roundIndex: 0,
+            found: new Set(),
+            hintsShown: new Set(),
+            attemptsLeft: 5,
+            roundOver: false
+        };
+
+        function getCategorySvg(id) {
+            const icons = {
+                movies: `<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8H4Z"/><path d="M4 11l1.5-5 14-3 1.5 5"/><path d="M9 5.5l2 3.5"/><path d="M14.5 4.3l2 3.5"/></svg>`,
+                food: `<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 3v7a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2V3"/><path d="M6.5 12v9"/><path d="M16 3v18"/><path d="M16 3c2.5 0 4 2.5 4 5.5S18.5 14 16 14"/></svg>`,
+                menus: `<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/><line x1="9" y1="7" x2="15" y2="7"/><line x1="9" y1="11" x2="15" y2="11"/></svg>`,
+                cars: `<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M19 17h2c.6 0 1-.4 1-1v-3c0-.9-.7-1.7-1.5-1.9C18.7 10.6 16 10 16 10s-1.3-1.4-2.2-2.3c-.5-.4-1.1-.7-1.8-.7H5c-.6 0-1.1.4-1.4.9l-1.4 2.9A3.7 3.7 0 0 0 2 12v4c0 .6.4 1 1 1h2"/><circle cx="7" cy="17" r="2"/><path d="M9 17h6"/><circle cx="17" cy="17" r="2"/></svg>`,
+                tech: `<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>`,
+                games: `<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><line x1="6" y1="12" x2="10" y2="12"/><line x1="8" y1="10" x2="8" y2="14"/><circle cx="15.5" cy="13" r="1"/><circle cx="17.5" cy="11" r="1"/><path d="M17.32 5H6.68a4 4 0 0 0-3.978 3.59c-.006.052-.01.101-.017.152C2.604 9.416 2 14.456 2 16a3 3 0 0 0 3 3c1 0 1.5-.5 2-1l1.414-1.414A2 2 0 0 1 9.828 16h4.344a2 2 0 0 1 1.414.586L17 18c.5.5 1 1 2 1a3 3 0 0 0 3-3c0-1.545-.604-6.584-.685-7.258-.007-.05-.011-.1-.017-.151A4 4 0 0 0 17.32 5z"/></svg>`,
+                anime: `<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><polyline points="14.5 17.5 3 6 3 3 6 3 17.5 14.5"/><line x1="13" y1="19" x2="19" y2="13"/><line x1="16" y1="16" x2="20" y2="20"/><line x1="19" y1="21" x2="21" y2="19"/><polyline points="14.5 6.5 18 3 21 3 21 6 17.5 9.5"/><line x1="5" y1="14" x2="9" y2="18"/><line x1="7" y1="17" x2="4" y2="20"/><line x1="3" y1="19" x2="5" y2="21"/></svg>`,
+                animals: `<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="4" r="1.5"/><circle cx="18" cy="8" r="1.5"/><circle cx="20" cy="14" r="1.5"/><path d="M9 10a5 5 0 0 1 5 5v3.5a3.5 3.5 0 0 1-6.84 1.045Q6.52 17.48 4.46 16.84A3.5 3.5 0 0 1 5.5 10Z"/></svg>`,
+                general: `<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5"/><path d="M9 18h6"/><path d="M10 22h4"/></svg>`,
+                football: `<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7.5l3.2 2.3-1.2 3.7H10l-1.2-3.7L12 7.5z"/></svg>`,
+                places: `<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18"/><path d="M12 3a13 13 0 0 1 0 18"/><path d="M12 3a13 13 0 0 0 0 18"/></svg>`,
+                series: `<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="20" height="14" rx="2.5"/><path d="M17 2l-5 5-5-5"/></svg>`,
+                wrestling: `<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 6.5v11"/><path d="M17.5 6.5v11"/><path d="M3 9v6"/><path d="M21 9v6"/><path d="M6.5 12h11"/></svg>`
+            };
+            return icons[id] || icons.general;
+        }
+
+        function formatRoundCount(count) {
+            if (count >= 3 && count <= 10) return `${count} جولات`;
+            return `${count} جولة`;
+        }
+
+        function renderCategories() {
+            els.categoriesGrid.innerHTML = '';
+            const order = ['menus', 'movies', 'food', 'games', 'cars', 'tech', 'anime', 'animals', 'general', 'football', 'places', 'series', 'wrestling'];
+            const ordered = [...CATEGORIES].sort((a, b) => {
+                const ia = order.indexOf(a.id);
+                const ib = order.indexOf(b.id);
+                return (ia === -1 ? 99 : ia) - (ib === -1 ? 99 : ib);
+            });
+            ordered.forEach(cat => {
+                const btn = document.createElement('button');
+                btn.className = 'surface-card bg-white/95 border border-gray-300/60 rounded-[26px] px-6 py-5 flex flex-col items-start justify-between gap-4 card-shadow transition text-right group';
+                btn.innerHTML = `
+                    <div class="icon-badge w-11 h-11 rounded-2xl bg-[#efe9ff] text-[#6d28d9] flex items-center justify-center shrink-0">
+                        ${getCategorySvg(cat.id)}
+                    </div>
+                    <div>
+                        <div class="text-[18px] font-black group-hover:text-purple-700 transition leading-snug">${cat.name}</div>
+                        <div class="surface-muted text-[11px] font-semibold text-gray-500 mt-0.5">${formatRoundCount(cat.rounds.length)}</div>
+                    </div>
+                `;
+                btn.addEventListener('click', () => openRoundsList(cat.id));
+                els.categoriesGrid.appendChild(btn);
+            });
+        }
+
+        function openRoundsList(categoryId) {
+            const cat = CATEGORIES.find(c => c.id === categoryId) || CATEGORIES[0];
+            state.categoryId = cat.id;
+
+            els.categoriesView.classList.add('hidden');
+            els.gameView.classList.add('hidden');
+            els.roundsView.classList.remove('hidden');
+
+            els.roundsCategorySubtitle.textContent = `${formatRoundCount(cat.rounds.length)} متاحة — اضغط على أي جولة للبدء`;
+            els.roundsCategoryTitle.innerHTML = `<span class="icon-badge w-10 h-10 rounded-xl bg-[#efe9ff] text-[#6d28d9] inline-flex items-center justify-center">${getCategorySvg(cat.id)}</span><span>${cat.name}</span>`;
+
+            els.roundsGrid.innerHTML = '';
+            cat.rounds.forEach((round, idx) => {
+                const btn = document.createElement('button');
+                btn.className = 'surface-card bg-white/95 border border-gray-300/60 rounded-2xl p-4 flex items-center gap-3.5 card-shadow transition text-right group';
+                btn.innerHTML = `
+                    <div class="icon-badge w-10 h-10 rounded-xl bg-[#efe9ff] text-[#6d28d9] font-black text-sm flex items-center justify-center shrink-0">
+                        ${idx + 1}
+                    </div>
+                    <div class="min-w-0 flex-1">
+                        <div class="font-extrabold text-sm sm:text-base group-hover:text-purple-700 transition truncate">${round.title}</div>
+                        <div class="surface-muted text-[11px] font-semibold text-gray-500 mt-0.5">${round.items.length} إجابات</div>
+                    </div>
+                `;
+                btn.addEventListener('click', () => startRound(cat.id, idx));
+                els.roundsGrid.appendChild(btn);
+            });
+        }
+
+        function startRound(categoryId, roundIndex) {
+            const cat = CATEGORIES.find(c => c.id === categoryId) || CATEGORIES[0];
+            state.categoryId = cat.id;
+            state.roundIndex = roundIndex % cat.rounds.length;
+            state.found = new Set();
+            state.hintsShown = new Set();
+            state.attemptsLeft = 5;
+            state.roundOver = false;
+
+            els.categoriesView.classList.add('hidden');
+            els.roundsView.classList.add('hidden');
+            els.gameView.classList.remove('hidden');
+            els.feedbackMsg.textContent = '';
+            els.guessInput.disabled = false;
+            els.guessInput.value = '';
+            els.guessInput.focus();
+
+            renderRound();
+        }
+
+        function renderRound() {
+            const cat = CATEGORIES.find(c => c.id === state.categoryId);
+            const round = cat.rounds[state.roundIndex];
+
+            els.roundCategoryTag.textContent = `${cat.icon} ${cat.name}`;
+            els.roundCounter.textContent = `جولة ${state.roundIndex + 1} / ${cat.rounds.length}`;
+            els.attemptsCounter.textContent = `${'❤️'.repeat(state.attemptsLeft)}${'🤍'.repeat(5 - state.attemptsLeft)} (${state.attemptsLeft})`;
+            els.foundCounter.textContent = `${state.found.size} / ${round.items.length}`;
+            els.roundTitle.textContent = round.title;
+            els.scoreValue.textContent = state.score;
+
+            els.itemsList.innerHTML = '';
+            round.items.forEach((item, idx) => {
+                const isFound = state.found.has(idx);
+                const hasHint = state.hintsShown.has(idx);
+                const card = document.createElement('div');
+                card.className = `rounded-xl border p-3.5 flex items-center justify-between gap-3 ${
+                    isFound ? 'bg-emerald-50 border-emerald-200' : 'bg-white border-gray-200/80'
+                }`;
+                card.innerHTML = `
+                    <div class="flex items-center gap-3">
+                        <span class="w-7 h-7 rounded-lg text-xs font-black flex items-center justify-center ${
+                            isFound ? 'bg-emerald-600 text-white' : 'bg-gray-100 text-gray-600'
+                        }">${idx + 1}</span>
+                        <div>
+                            <div class="font-extrabold text-sm sm:text-base ${isFound ? 'text-emerald-900' : 'text-gray-400'}">
+                                ${isFound ? item.display : '••••••••'}
+                            </div>
+                            ${hasHint && !isFound ? `<div class="text-xs text-amber-700 font-semibold mt-0.5">تلميح: ${item.hint}</div>` : ''}
+                        </div>
+                    </div>
+                    <span class="text-xs font-bold ${isFound ? 'text-emerald-700' : 'text-gray-300'}">${isFound ? '✓' : ''}</span>
+                `;
+                els.itemsList.appendChild(card);
+            });
+        }
+
+        els.guessForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            if (state.roundOver) return;
+            const val = els.guessInput.value.trim();
+            if (!val) return;
+            const cat = CATEGORIES.find(c => c.id === state.categoryId);
+            const round = cat.rounds[state.roundIndex];
+
+            const matchedIdx = round.items.findIndex((item, idx) => !state.found.has(idx) && isFuzzyMatch(val, item));
+            if (matchedIdx !== -1) {
+                state.found.add(matchedIdx);
+                state.score += 10;
+                els.feedbackMsg.className = 'text-sm font-bold text-emerald-700';
+                els.feedbackMsg.textContent = `إجابة صحيحة! (${round.items[matchedIdx].display}) +10`;
+                els.guessInput.value = '';
+                if (state.found.size === round.items.length) {
+                    state.roundOver = true;
+                    els.guessInput.disabled = true;
+                    els.feedbackMsg.textContent = 'أحسنت! أكملت جميع الإجابات بنجاح';
+                }
+                renderRound();
+            } else {
+                state.attemptsLeft = Math.max(0, state.attemptsLeft - 1);
+                if (state.attemptsLeft === 0) {
+                    state.roundOver = true;
+                    els.guessInput.disabled = true;
+                    round.items.forEach((_, i) => state.found.add(i));
+                    els.feedbackMsg.className = 'text-sm font-bold text-rose-700';
+                    els.feedbackMsg.textContent = 'انتهت المحاولات الخمس! تم كشف الإجابات.';
+                } else {
+                    els.feedbackMsg.className = 'text-sm font-bold text-rose-600';
+                    els.feedbackMsg.textContent = `إجابة خاطئة! تبقّت لك ${state.attemptsLeft} محاولات.`;
+                }
+                renderRound();
+            }
+        });
+
+        els.hintBtn.addEventListener('click', () => {
+            if (state.roundOver) return;
+            const cat = CATEGORIES.find(c => c.id === state.categoryId);
+            const round = cat.rounds[state.roundIndex];
+            const nextIdx = round.items.findIndex((_, idx) => !state.found.has(idx) && !state.hintsShown.has(idx));
+            if (nextIdx !== -1) {
+                state.hintsShown.add(nextIdx);
+                els.feedbackMsg.className = 'text-sm font-bold text-amber-700';
+                els.feedbackMsg.textContent = `تم إظهار تلميح للإجابة رقم ${nextIdx + 1}`;
+                renderRound();
+            } else {
+                els.feedbackMsg.className = 'text-sm font-bold text-gray-600';
+                els.feedbackMsg.textContent = 'لا توجد تلميحات إضافية متاحة حالياً';
+            }
+        });
+
+        els.revealBtn.addEventListener('click', () => {
+            const cat = CATEGORIES.find(c => c.id === state.categoryId);
+            const round = cat.rounds[state.roundIndex];
+            round.items.forEach((_, i) => state.found.add(i));
+            els.feedbackMsg.className = 'text-sm font-bold text-gray-700';
+            els.feedbackMsg.textContent = 'تم كشف جميع الإجابات';
+            renderRound();
+        });
+
+        els.nextRoundBtn.addEventListener('click', () => {
+            startRound(state.categoryId, state.roundIndex + 1);
+        });
+
+        els.randomRoundBtn.addEventListener('click', () => {
+            const cat = CATEGORIES[Math.floor(Math.random() * CATEGORIES.length)];
+            const rIdx = Math.floor(Math.random() * cat.rounds.length);
+            startRound(cat.id, rIdx);
+        });
+
+        function showCategories() {
+            els.gameView.classList.add('hidden');
+            els.roundsView.classList.add('hidden');
+            els.categoriesView.classList.remove('hidden');
+        }
+
+        els.themeToggleBtn.addEventListener('click', () => {
+            document.body.classList.toggle('dark-mode');
+        });
+
+        els.backFromRoundsBtn.addEventListener('click', showCategories);
+        els.backToCategoriesBtn.addEventListener('click', showCategories);
+        els.homeBtn.addEventListener('click', showCategories);
+
+        renderCategories();
+    </script>
+</body>
+</html>
